@@ -1,1 +1,160 @@
-const $=id=>document.getElementById(id);const key='wasf-rosters-v1';const fresh=i=>({name:'Equipe '+String.fromCharCode(65+i),color:'#d52b42',logo:'',players:Array.from({length:4},(_,j)=>({name:'Player '+(j+1),photo:'',x:0,y:0,scale:100,captain:j===1}))});let data;try{data=JSON.parse(localStorage.getItem(key))||Array.from({length:7},(_,i)=>fresh(i))}catch{data=Array.from({length:7},(_,i)=>fresh(i))}let current=0;const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls||'';if(txt)n.textContent=txt;return n};function render(){let t=data[current];$('tabs').replaceChildren(...data.map((v,i)=>{let b=el('button',i===current?'active':'',v.name);b.onclick=()=>{current=i;render();editor()};return b}));let p=$('poster');p.style.setProperty('--accent',t.color);p.replaceChildren(el('div','poster-kicker','OFFICIAL ROSTER / SEASON 2027'),el('div','poster-title',t.name));let grid=el('div','players');let sorted=[...t.players];let cap=sorted.findIndex(x=>x.captain);if(cap>=0){let c=sorted.splice(cap,1)[0];sorted.splice(1,0,c)}for(let v of sorted){let card=el('div','player'+(v.captain?' captain':'')),visual=el('div','player-visual');if(v.photo){let img=el('img');img.src=v.photo;img.alt=v.name;img.style.setProperty('--x',v.x+'%');img.style.setProperty('--y',v.y+'%');img.style.setProperty('--scale',v.scale/100);visual.append(img)}else visual.append(el('div','placeholder','FOTO DO PLAYER'));let info=el('div','player-info');info.append(el('b','',v.name),el('small','',v.captain?'CAPITÃO':'JOGADOR'));card.append(visual,info);grid.append(card)}p.append(grid);let f=el('div','poster-footer');if(t.logo){let img=el('img');img.src=t.logo;img.alt='Logo da equipe';f.append(img)}f.append(el('b','',t.name),el('small','','WASF LEAGUE'));p.append(f)}async function photo(file){if(!file||!file.type.startsWith('image/'))return '';let bitmap=await createImageBitmap(file);let canvas=document.createElement('canvas'),ratio=Math.min(1,650/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*ratio);canvas.height=Math.round(bitmap.height*ratio);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();return canvas.toDataURL('image/webp',.85)}function editor(){let t=data[current];$('name').value=t.name;$('color').value=t.color;$('logo').value='';$('name').oninput=e=>{t.name=e.target.value;render()};$('color').oninput=e=>{t.color=e.target.value;render()};$('logo').onchange=async e=>{try{t.logo=await photo(e.target.files[0]);render()}catch{$('status').textContent='Falha ao carregar imagem'}};let g=el('div','edit-grid');t.players.forEach((v,i)=>{let a=el('article');a.append(el('b','','Jogador '+(i+1)));function field(label,type,value,fn,min,max){let l=el('label','',label+' '),n=el('input');n.type=type;if(type==='file')n.accept='image/*';else n.value=value;if(min!==undefined){n.min=min;n.max=max}n.oninput=fn;l.append(n);a.append(l)}field('Nick','text',v.name,e=>{v.name=e.target.value;render()});field('Foto','file','',async e=>{try{v.photo=await photo(e.target.files[0]);render()}catch{$('status').textContent='Falha ao carregar imagem'}});for(let [prop,label,min,max] of [['x','Horizontal',-40,40],['y','Vertical',-40,40],['scale','Tamanho',60,150]])field(label,'range',v[prop],e=>{v[prop]=Number(e.target.value);render()},min,max);let b=el('button','',v.captain?'Capitão atual':'Definir capitão');b.onclick=()=>{t.players.forEach(x=>x.captain=x===v);render();editor()};a.append(b);g.append(a)});$('editors').replaceChildren(g)}$('save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(data));$('status').textContent='Prévia salva neste navegador.'}catch{$('status').textContent='Armazenamento cheio. Reduza as fotos.'}};$('reset').onclick=()=>{if(confirm('Restaurar equipe provisória?')){data[current]=fresh(current);render();editor()}};render();editor();
+import {freshTeam, watchAdmin, watchTeams, saveTeam} from './league-store.js';
+
+const $ = id => document.getElementById(id);
+const panel = $('team-editor');
+let snapshots = {};
+let data = Array.from({length: 7}, (_, index) => freshTeam(index + 1));
+let current = 0;
+let draft;
+let revision;
+let authorized = false;
+let ready = false;
+let saving = false;
+let pendingImages = 0;
+let legacy;
+try {
+  legacy = JSON.parse(localStorage.getItem('wasf-rosters-v1'));
+} catch {}
+
+const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls||'';if(txt)n.textContent=txt;return n};function render(){let t=draft ?? data[current];$('tabs').replaceChildren(...data.map((v,i)=>{let b=el('button',i===current?'active':'',v.name);b.onclick=()=>selectTeam(i);return b}));let p=$('poster');p.style.setProperty('--accent',t.color);p.replaceChildren(el('div','poster-kicker','OFFICIAL ROSTER / SEASON 2027'),el('div','poster-title',t.name));let grid=el('div','players');let sorted=[...t.players];let cap=sorted.findIndex(x=>x.captain);if(cap>=0){let c=sorted.splice(cap,1)[0];sorted.splice(1,0,c)}for(let v of sorted){let card=el('div','player'+(v.captain?' captain':'')),visual=el('div','player-visual');if(v.photo){let img=el('img');img.src=v.photo;img.alt=v.name;img.style.setProperty('--x',v.x+'%');img.style.setProperty('--y',v.y+'%');img.style.setProperty('--scale',v.scale/100);visual.append(img)}else visual.append(el('div','placeholder','FOTO DO PLAYER'));let info=el('div','player-info');info.append(el('b','',v.name),el('small','',v.captain?'CAPITÃO':'JOGADOR'));card.append(visual,info);grid.append(card)}p.append(grid);let f=el('div','poster-footer');if(t.logo){let img=el('img');img.src=t.logo;img.alt='Logo da equipe';f.append(img)}f.append(el('b','',t.name),el('small','','WASF LEAGUE'));p.append(f)}
+
+async function photo(file) {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    for (const size of [650, 480, 320, 240]) {
+      const ratio = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+      canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const encoded = canvas.toDataURL('image/webp', 0.8);
+      if (encoded.length <= 160000) return encoded;
+    }
+    throw new Error('Imagem grande demais.');
+  } finally {
+    bitmap.close();
+  }
+}
+
+function editor(){if (!draft) return;let t=draft;$('name').value=t.name;$('color').value=t.color;$('logo').value='';$('name').oninput=e=>{t.name=e.target.value;render()};$('color').oninput=e=>{t.color=e.target.value;render()};$('logo').onchange=async e=>{try{if(e.target.files[0]){t.logo=await loadPhoto(e.target.files[0]);render()}}catch{$('status').textContent='Falha ao carregar imagem'}};let g=el('div','edit-grid');t.players.forEach((v,i)=>{let a=el('article');a.append(el('b','','Jogador '+(i+1)));function field(label,type,value,fn,min,max){let l=el('label','',label+' '),n=el('input');n.type=type;if(type==='file')n.accept='image/*';else n.value=value;if(type==='text')n.maxLength=80;if(min!==undefined){n.min=min;n.max=max}n.oninput=fn;l.append(n);a.append(l)}field('Nick','text',v.name,e=>{v.name=e.target.value;render()});field('Foto','file','',async e=>{try{if(e.target.files[0]){v.photo=await loadPhoto(e.target.files[0]);render()}}catch{$('status').textContent='Falha ao carregar imagem'}});for(let [prop,label,min,max] of [['x','Horizontal',-40,40],['y','Vertical',-40,40],['scale','Tamanho',60,150]])field(label,'range',v[prop],e=>{v[prop]=Number(e.target.value);render()},min,max);let b=el('button','',v.captain?'Capitão atual':'Definir capitão');b.onclick=()=>{t.players.forEach(x=>x.captain=x===v);render();editor()};a.append(b);g.append(a)});$('editors').replaceChildren(g)}
+
+async function loadPhoto(file) {
+  pendingImages++;
+  try {
+    return await photo(file);
+  } finally {
+    pendingImages--;
+  }
+}
+
+function loadDraft() {
+  draft = authorized && ready && panel.open ? structuredClone(data[current]) : undefined;
+  revision = snapshots[current + 1]?.revision ?? null;
+  $('import').hidden = !legacy?.[current] || revision !== null;
+  $('status').textContent = '';
+  editor();
+  render();
+}
+
+function selectTeam(index) {
+  if (saving || index === current) return;
+  if (draft && JSON.stringify(draft) !== JSON.stringify(data[current]) &&
+      !confirm('Descartar as alterações deste elenco?')) return;
+  current = index;
+  loadDraft();
+}
+
+function updateAccess() {
+  panel.hidden = !authorized;
+  $('save').disabled = !ready || saving;
+  if (panel.hidden) panel.open = false;
+  if (!draft || panel.hidden) loadDraft();
+}
+
+panel.ontoggle = loadDraft;
+watchAdmin(isAdmin => {
+  authorized = isAdmin;
+  updateAccess();
+}, () => {
+  authorized = false;
+  updateAccess();
+});
+watchTeams((documents, connected) => {
+  ready = connected;
+  if (ready) {
+    snapshots = documents;
+    data = data.map((_, index) => documents[index + 1]?.team ?? freshTeam(index + 1));
+    $('sync').textContent = '';
+  }
+  updateAccess();
+  render();
+}, () => {
+  ready = false;
+  $('sync').textContent = 'Não foi possível carregar os elencos.';
+  updateAccess();
+});
+
+$('reset').onclick = () => {
+  if (draft && confirm('Restaurar equipe provisória?')) {
+    draft = freshTeam(current + 1);
+    editor();
+    render();
+  }
+};
+
+$('import').onclick = async () => {
+  if (!draft || saving || !legacy?.[current] || revision !== null) return;
+  const previous = legacy[current];
+  const imported = freshTeam(current + 1);
+  const selectedDraft = draft;
+  try {
+    imported.name = String(previous.name ?? imported.name).slice(0, 80);
+    imported.color = /^#[0-9a-f]{6}$/i.test(previous.color) ? previous.color : imported.color;
+    const convert = async value => {
+      if (typeof value !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/i.test(value)) return '';
+      return photo(await (await fetch(value)).blob());
+    };
+    imported.logo = await convert(previous.logo);
+    await Promise.all(imported.players.map(async (player, index) => {
+      const original = previous.players?.[index];
+      if (!original) return;
+      Object.assign(player, {
+        name: String(original.name ?? player.name).slice(0, 80),
+        x: Number(original.x) || 0, y: Number(original.y) || 0,
+        scale: Number(original.scale) || 100, captain: original.captain === true,
+        photo: await convert(original.photo),
+      });
+    }));
+    if (draft !== selectedDraft || saving) return;
+    draft = imported;
+    render();
+    editor();
+    $('status').textContent = 'Prévia carregada. Confira os dados antes de publicar.';
+  } catch {
+    $('status').textContent = 'Não foi possível importar a prévia local.';
+  }
+};
+
+$('save').onclick = async () => {
+  if (!authorized || !ready || !draft || saving) return;
+  if (pendingImages) {
+    $('status').textContent = 'Aguarde o processamento das imagens.';
+    return;
+  }
+  saving = true;
+  const controls = [...panel.querySelectorAll('input, button')];
+  controls.forEach(control => { control.disabled = true; });
+  $('status').textContent = 'Publicando…';
+  try {
+    await saveTeam(current + 1, revision, draft);
+    panel.open = false;
+    $('sync').textContent = 'Elenco publicado.';
+  } catch (error) {
+    $('status').textContent = error.code ? 'Não foi possível publicar o elenco.' : error.message;
+  } finally {
+    saving = false;
+    controls.forEach(control => { control.disabled = false; });
+    $('save').disabled = !ready;
+  }
+};
+render();
