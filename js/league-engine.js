@@ -22,7 +22,9 @@ function returnId(id) {
 }
 
 export function schedule() {
-  return [false, true].flatMap(reverse => firstLeg.flatMap((round, index) =>
+  // A equipe H folga na estreia. O returno mantém a ordem original.
+  const turnRounds = [firstLeg[1], firstLeg[0], ...firstLeg.slice(2)];
+  return [false, true].flatMap(reverse => (reverse ? firstLeg : turnRounds).flatMap((round, index) =>
     round.map(([id, home, away]) => ({
       id: reverse ? returnId(id) : id,
       date: dates[index + (reverse ? roundsPerLeg : 0)],
