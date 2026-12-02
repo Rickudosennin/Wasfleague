@@ -76,10 +76,13 @@ function readRounds(data, limit = 8) {
 // Os placares no Firestore mantêm a ordem original das equipes de cada ID.
 const reversedFixtures = new Set([1, 3, 4, 5, 8, 9, 10, 12, 14, 16, 21]);
 
+// Confrontos com mando invertido no calendário de nove equipes.
+const changedHomeIds = new Set([3,5,7,9,10,11,15,16,17,21,24,26,28,30,31,32,36,37,38,42,44,47,49,51,54,56]);
+
 function regularRoundSides(id, rounds) {
-  if (id > 42) return rounds;
   const turnId = id > 21 ? id - 21 : id;
-  return reversedFixtures.has(turnId) ? rounds.map(side => 1 - side) : rounds;
+  const reversed = id <= 42 && reversedFixtures.has(turnId);
+  return reversed !== changedHomeIds.has(id) ? rounds.map(side => 1 - side) : rounds;
 }
 
 function readRegularRounds(id, data) {
