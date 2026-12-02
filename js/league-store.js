@@ -72,8 +72,20 @@ function readRounds(data, limit = 8) {
     rounds.every(side => side === 0 || side === 1) ? rounds : [];
 }
 
+// Os placares no Firestore mantêm a ordem original das equipes de cada ID.
+const reversedFixtures = new Set([1, 3, 4, 5, 8, 9, 10, 12, 14, 16, 21]);
+
+function regularRoundSides(id, rounds) {
+  const turnId = id > 21 ? id - 21 : id;
+  return reversedFixtures.has(turnId) ? rounds.map(side => 1 - side) : rounds;
+}
+
+function readRegularRounds(id, data) {
+  return regularRoundSides(id, readRounds(data));
+}
+
 export function watchResults(onChange, onError) {
-  return watchCollection('matches', (id, data) => matchIds.has(id) ? readRounds(data) : undefined,
+  return watchCollection('matches', (id, data) => matchIds.has(id) ? readRegularRounds(id, data) : undefined,
     onChange, onError);
 }
 
@@ -141,15 +153,15 @@ export function saveRound(id, expected, side) {
     if (readPlayoffs(playoffs.data()).seeds.length) {
       throw new Error('Desfaça os resultados dos playoffs antes de alterar a fase regular.');
     }
-    const rounds = readRounds(data);
+    const rounds = readRegularRounds(id, data);
     if (JSON.stringify(rounds) !== JSON.stringify(expected)) {
       throw new Error('O placar mudou. Confira o resultado antes de tentar novamente.');
     }
-    if (side === null) return {rounds: rounds.slice(0, -1)};
+    if (side === null) return {rounds: regularRoundSides(id, rounds.slice(0, -1))};
     if ((side !== 0 && side !== 1) || score(rounds).winner !== null) {
       throw new Error('Resultado inválido para esta partida.');
     }
-    return {rounds: [...rounds, side]};
+    return {rounds: regularRoundSides(id, [...rounds, side])};
   });
 }
 
@@ -197,7 +209,7 @@ export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {
     if (!seeds.length) {
       const snapshots = await Promise.all(schedule().map(async match => {
         const snapshot = await transaction.get(store.doc(db, 'matches', String(match.id)));
-        return [match.id, readRounds(snapshot.data())];
+        return [match.id, readRegularRounds(match.id, snapshot.data())];
       }));
       seeds = qualifyingSeeds(Object.fromEntries(snapshots));
     }
