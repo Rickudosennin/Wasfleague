@@ -42,3 +42,21 @@ html a:focus-visible,html button:focus-visible,html input:focus-visible,html sel
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Team names can be longer than the former slot letters. */
+html .round-games .fixture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px;
+}
+html .round-games .fixture b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: clamp(13px, 1.6vw, 19px);
+  line-height: 1.15;
+}
+html .round-date span { overflow-wrap: anywhere; }
