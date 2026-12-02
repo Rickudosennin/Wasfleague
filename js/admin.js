@@ -36,7 +36,6 @@ match.selectedIndex = 0;
 function render() {
   match.disabled = busy || publishingBroadcast;
   publishButton.disabled = !authorized || busy || publishingBroadcast || !match.value;
-  get('obs-scoreboard').href = 'overlay.html?match=' + encodeURIComponent(match.value);
   const index = selectedStage();
   const roles = get('match-roles');
   roles.hidden = index === null;
