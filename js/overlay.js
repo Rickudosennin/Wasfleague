@@ -55,6 +55,67 @@ function fixture(ids, points, label, finished, showScore) {
   return card;
 }
 
+function scoreDetails(rounds, target, regular, state) {
+  const entries = [];
+  for (const [index, side] of rounds.entries()) {
+    const before = score(rounds.slice(0, index), target, regular);
+    if (!before.next) break;
+    const after = score(rounds.slice(0, index + 1), target, regular);
+    const step = before.next.split(' ')[0];
+    const cycle = before.cycle - (step === 'TB' ? 1 : 0);
+    entries.push({cycle, step, side, points: after.points[side] - before.points[side]});
+  }
+  const active = state.next?.split(' ')[0];
+  const cycle = active ? state.cycle - (active === 'TB' ? 1 : 0) : entries.at(-1).cycle;
+  const legs = regular ? ['M1', 'M2', 'M3', 'TB'] : ['M1', 'M2', 'M3'];
+  return {cycle, active, legs, entries: entries.filter(entry => entry.cycle === cycle)};
+}
+
+function scoreboard(ids, order, rounds, state, target, regular, title) {
+  const details = scoreDetails(rounds, target, regular, state);
+  const top = node('div', 'broadcast-top');
+  const center = node('div', 'broadcast-center');
+  center.append(node('strong', '', state.next ?? 'Final'),
+    node('span', '', state.next ? 'Ciclo ' + (details.cycle + 1) : 'Confronto encerrado'));
+  const plates = order.map((side, index) => {
+    const role = index === 0 ? 'HOME' : 'AWAY';
+    const wrapper = node('div', 'broadcast-plate ' + role.toLowerCase());
+    const points = node('div', 'broadcast-points');
+    points.append(node('strong', '', state.points[side]), node('small', '', 'PTS'));
+    wrapper.append(team(ids[side], role), points);
+    return wrapper;
+  });
+  top.append(plates[0], center, plates[1]);
+
+  const board = node('div', 'broadcast-bottom');
+  const table = node('table', 'broadcast-table');
+  const head = node('thead');
+  const labels = node('tr');
+  for (const label of ['Equipe', ...details.legs, 'Total']) {
+    const heading = node('th', label === details.active ? 'current' : '', label);
+    heading.scope = 'col';
+    labels.append(heading);
+  }
+  head.append(labels);
+  const body = node('tbody');
+  order.forEach((side, index) => {
+    const row = node('tr', index === 0 ? 'home' : 'away');
+    const name = node('th', 'broadcast-team-name', teamName(ids[side], teams));
+    name.scope = 'row';
+    row.append(name);
+    details.legs.forEach(step => {
+      const entry = details.entries.find(item => item.step === step);
+      row.append(node('td', step === details.active ? 'current' : '',
+        entry ? (entry.side === side ? entry.points : 0) : '—'));
+    });
+    row.append(node('td', 'broadcast-total', state.points[side]));
+    body.append(row);
+  });
+  table.append(head, body);
+  board.append(node('p', 'broadcast-title', title + ' · Pontos por série'), table);
+  root.replaceChildren(top, board);
+}
+
 function regularCard(match) {
   const rounds = results[match.id] ?? [];
   const state = score(rounds);
@@ -87,7 +148,10 @@ function render() {
 
   const next = matches.find(match => score(results[match.id] ?? []).winner === null);
   if (fixedMatch || (next && !isRound && fixedPlayoff === -1)) {
-    return root.replaceChildren(regularCard(fixedMatch ?? next));
+    const match = fixedMatch ?? next;
+    const rounds = results[match.id] ?? [];
+    return scoreboard([match.home, match.away], [0, 1], rounds, score(rounds), 40, true,
+      match.date + ' · Temporada regular');
   }
   if (isRound && next) {
     const games = matches.filter(match => match.date === next.date);
@@ -103,7 +167,8 @@ function render() {
   }
   const stage = fixedPlayoff >= 0 ? bracket[fixedPlayoff] : active.find(game => !game.winner) ?? active.at(-1);
   if (!stage?.teams.every(Boolean)) return message('Confronto aguardando definição das equipes.');
-  return root.replaceChildren(playoffCard(stage));
+  const order = stage.state.switched ? [1, 0] : [0, 1];
+  return scoreboard(stage.teams, order, stage.results, stage.state, stage.target, false, stage.name);
 }
 
 function subscribe(name, watch, set) {
