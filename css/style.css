@@ -29,3 +29,16 @@ html .team-tabs button.active,html button:hover{background:var(--bc-brand);borde
 html button,html select,html input{background:var(--bc-panel-2);border-color:var(--bc-line-hi);border-radius:4px;font-family:var(--bc-body)}
 html a:focus-visible,html button:focus-visible,html input:focus-visible,html select:focus-visible{outline:2px solid var(--bc-brand);outline-offset:2px}
 @media(max-width:750px){html header{gap:12px}html nav{gap:5px}html nav a{padding:6px 9px;font-size:12px}html .gd-head{padding:18px 10px}html .gd-label{gap:4px}}
+
+.league-footer {
+  justify-content: flex-end;
+  gap: .35em;
+  width: min(calc(100% - 32px), 1232px);
+  margin: 0 auto;
+}
+
+.league-footer a {
+  color: var(--bc-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
