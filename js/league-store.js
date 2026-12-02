@@ -1,4 +1,5 @@
 import {schedule, score} from './league-engine.js';
+import {playoffAction, playoffBracket, qualifyingSeeds} from './playoff-engine.js';
 
 const adminUid = '9fa9U61y88eK5c6Py1vfdv4I1J32';
 const config = {
@@ -65,9 +66,9 @@ async function watchCollection(name, decode, onChange, onError) {
   }
 }
 
-function readRounds(data) {
+function readRounds(data, limit = 8) {
   const rounds = data?.rounds;
-  return Array.isArray(rounds) && rounds.length <= 8 &&
+  return Array.isArray(rounds) && rounds.length <= limit &&
     rounds.every(side => side === 0 || side === 1) ? rounds : [];
 }
 
@@ -127,13 +128,19 @@ async function editDocument(collection, id, update) {
   await store.runTransaction(db, async transaction => {
     const snapshot = await transaction.get(reference);
     if (auth.currentUser?.uid !== adminUid) throw new Error('Sessão ADM encerrada.');
-    transaction.set(reference, update(snapshot.data()));
+    const value = await update(snapshot.data(), transaction, store, db);
+    if (auth.currentUser?.uid !== adminUid) throw new Error('Sessão ADM encerrada.');
+    transaction.set(reference, value);
   });
 }
 
 export function saveRound(id, expected, side) {
   if (!matchIds.has(id)) throw new Error('Partida inválida.');
-  return editDocument('matches', id, data => {
+  return editDocument('matches', id, async (data, transaction, store, db) => {
+    const playoffs = await transaction.get(store.doc(db, 'matches', 'playoffs'));
+    if (readPlayoffs(playoffs.data()).seeds.length) {
+      throw new Error('Desfaça os resultados dos playoffs antes de alterar a fase regular.');
+    }
     const rounds = readRounds(data);
     if (JSON.stringify(rounds) !== JSON.stringify(expected)) {
       throw new Error('O placar mudou. Confira o resultado antes de tentar novamente.');
@@ -155,5 +162,56 @@ export function saveTeam(id, expectedRevision, draft) {
       throw new Error('A equipe foi alterada em outra sessão. Reabra o editor antes de salvar.');
     }
     return {...team, revision};
+  });
+}
+
+
+function readPlayoffs(data) {
+  const ids = data?.seeds;
+  const seeds = Array.isArray(ids) && ids.length === 4 && new Set(ids).size === 4 &&
+    ids.every(id => Number.isInteger(id) && id >= 1 && id <= 7) ? ids : [];
+  const rounds = [0, 1, 2].map(index => seeds.length ? readRounds(data?.['stage' + index], 11) : []);
+  return {seeds, rounds, revision: data?.revision ?? null};
+}
+
+export async function watchPlayoffs(onChange, onError) {
+  try {
+    const {store, db} = await connect();
+    const reference = store.doc(db, 'matches', 'playoffs');
+    store.onSnapshot(reference, {includeMetadataChanges: true}, snapshot => {
+      if (snapshot.metadata.hasPendingWrites) return;
+      onChange(readPlayoffs(snapshot.data()), !snapshot.metadata.fromCache);
+    }, onError);
+  } catch (error) {
+    onError(error);
+  }
+}
+
+export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {
+  return editDocument('matches', 'playoffs', async (data, transaction, store, db) => {
+    const state = readPlayoffs(data);
+    if (state.revision !== expectedRevision) {
+      throw new Error('A chave mudou. Confira os confrontos antes de tentar novamente.');
+    }
+    let seeds = state.seeds;
+    if (!seeds.length) {
+      const snapshots = await Promise.all(schedule().map(async match => {
+        const snapshot = await transaction.get(store.doc(db, 'matches', String(match.id)));
+        return [match.id, readRounds(snapshot.data())];
+      }));
+      seeds = qualifyingSeeds(Object.fromEntries(snapshots));
+    }
+    if (seeds.join() !== expectedSeeds.join()) {
+      throw new Error('A classificação mudou. Confira os classificados.');
+    }
+    const bracket = playoffBracket(seeds, state.rounds);
+    state.rounds[index] = playoffAction(bracket, index, side);
+    return {
+      seeds: state.rounds.some(rounds => rounds.length) ? seeds : [],
+      revision: crypto.randomUUID(),
+      stage0: {rounds: state.rounds[0]},
+      stage1: {rounds: state.rounds[1]},
+      stage2: {rounds: state.rounds[2]},
+    };
   });
 }

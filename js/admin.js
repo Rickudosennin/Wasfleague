@@ -1,5 +1,6 @@
 import {schedule, score} from './league-engine.js';
-import {watchAdmin, watchResults, signIn, signOut, saveRound} from './league-store.js';
+import {watchAdmin, watchResults, watchPlayoffs, watchTeams, signIn, signOut, saveRound, savePlayoffRound} from './league-store.js';
+import {playoffStages, playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 
 const get = id => document.getElementById(id);
 const form = get('login');
@@ -9,16 +10,52 @@ let authorized = false;
 let ready = false;
 let busy = false;
 let results = {};
+let teams = {};
+let playoffs = {seeds: [], rounds: [], revision: null};
+let playoffsReady = false;
+const regularGroup = document.createElement('optgroup');
+regularGroup.label = 'Temporada regular';
+const playoffGroup = document.createElement('optgroup');
+playoffGroup.label = 'Playoffs';
+match.append(regularGroup, playoffGroup);
+const selectedStage = () => match.value.startsWith('playoff-') ? Number(match.value.slice(8)) : null;
+const seeds = () => playoffs.seeds.length ? playoffs.seeds : qualifyingSeeds(results);
 
 for (const game of schedule()) {
-  match.add(new Option(game.date + ' · Equipe ' + game.home + ' × Equipe ' + game.away, game.id));
+  regularGroup.append(new Option(game.date + ' · Equipe ' + game.home + ' × Equipe ' + game.away, game.id));
 }
 
+playoffStages.forEach((stage, index) => playoffGroup.append(new Option(stage.name, 'playoff-' + index)));
+match.selectedIndex = 0;
+
 function render() {
+  const index = selectedStage();
+  const roles = get('match-roles');
+  roles.hidden = index === null;
+  if (index !== null) {
+    const bracket = playoffBracket(seeds(), playoffs.rounds);
+    const stage = bracket[index];
+    const assigned = stage.teams.every(Boolean);
+    const locked = !authorized || !ready || !playoffsReady || busy || !assigned;
+    const [home, away] = stage.state.switched ? [1, 0] : [0, 1];
+    get('score').textContent = assigned
+      ? stage.state.points[home] + ' × ' + stage.state.points[away] + ' — ' + (stage.state.next ?? 'Encerrado')
+      : 'Aguardando classificação';
+    roles.textContent = assigned
+      ? 'HOME: ' + teamName(stage.teams[home], teams) + ' · AWAY: ' + teamName(stage.teams[away], teams)
+      : index === 0 && !seeds().length ? 'Finalize a fase regular para definir as equipes.' : 'Finalize o confronto anterior.';
+    get('home').disabled = get('away').disabled = locked || Boolean(stage.winner);
+    get('undo').disabled = locked || !stage.results.length || bracket.slice(index + 1).some(next => next.results.length);
+    return;
+  }
   const rounds = results[match.value] ?? [];
   const state = score(rounds);
   get('score').textContent = state.points.join(' × ') + ' — ' + (state.next ?? 'Encerrado');
-  const locked = !authorized || !ready || busy;
+  const locked = !authorized || !ready || !playoffsReady || busy || Boolean(playoffs.seeds.length);
+  if (playoffs.seeds.length) {
+    roles.hidden = false;
+    roles.textContent = 'Desfaça os resultados dos playoffs antes de alterar a fase regular.';
+  }
   get('home').disabled = get('away').disabled = locked || state.winner !== null;
   get('undo').disabled = locked || rounds.length === 0;
 }
@@ -40,6 +77,19 @@ watchResults((documents, connected) => {
   status.textContent = 'Não foi possível carregar os placares.';
   render();
 });
+
+watchPlayoffs((value, connected) => {
+  playoffs = value;
+  playoffsReady = connected;
+  render();
+}, () => {
+  playoffsReady = false;
+  status.textContent = 'Não foi possível carregar os playoffs.';
+  render();
+});
+watchTeams((value, connected) => {
+  if (connected) { teams = value; render(); }
+}, () => {});
 
 form.onsubmit = async event => {
   event.preventDefault();
@@ -66,12 +116,17 @@ get('logout').onclick = async () => {
 };
 
 async function record(side) {
-  if (!authorized || !ready || busy) return;
+  if (!authorized || !ready || !playoffsReady || busy) return;
   busy = true;
   status.textContent = 'Salvando…';
   render();
   try {
-    await saveRound(Number(match.value), results[match.value] ?? [], side);
+    const index = selectedStage();
+    if (index === null) {
+      await saveRound(Number(match.value), results[match.value] ?? [], side);
+    } else {
+      await savePlayoffRound(index, playoffs.revision, seeds(), side);
+    }
     status.textContent = 'Placar publicado.';
   } catch (error) {
     status.textContent = error.code ? 'Não foi possível publicar o placar.' : error.message;
