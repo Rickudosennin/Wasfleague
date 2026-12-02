@@ -2,7 +2,7 @@ import {schedule, score} from './league-engine.js';
 
 const adminUid = '9fa9U61y88eK5c6Py1vfdv4I1J32';
 const config = {
-  apiKey: 'AIzaSyAM9TLjkT4eDO7UEJK3dbwFHtULhnqgxjs',
+  apiKey: 'AIzaSyAM9TljkT4eDO7UEJK3dbwFHtULhnqgxjs',
   authDomain: 'wasf-league.firebaseapp.com',
   projectId: 'wasf-league',
   storageBucket: 'wasf-league.firebasestorage.app',
