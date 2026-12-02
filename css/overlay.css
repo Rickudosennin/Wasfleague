@@ -22,63 +22,11 @@ html, body {
   width: 100%;
   min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  align-items: start;
+  align-content: end;
   padding: clamp(8px, 1.5vh, 16px) clamp(12px, 2vw, 40px);
 }
 
-.broadcast-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(82px, 10%) minmax(0, 1fr);
-  gap: clamp(4px, .8vw, 16px);
-}
-
-.broadcast-plate {
-  min-width: 0;
-  display: flex;
-  align-items: stretch;
-  border-bottom: 3px solid var(--red);
-  background: linear-gradient(90deg, #35080c, #971622);
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 100%, 0 100%);
-  padding-right: 16px;
-}
-
-.broadcast-plate.away {
-  flex-direction: row-reverse;
-  border-color: #9da3ad;
-  background: linear-gradient(90deg, #323742, #191b20);
-  clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%);
-  padding-left: 16px;
-  padding-right: 0;
-}
-
-.broadcast-plate .fixture-team { flex: 1; }
-.broadcast-plate .team-logo { width: clamp(24px, 3vw, 50px); }
-.broadcast-points {
-  min-width: clamp(28px, 5vw, 90px);
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  background: #0c0d10;
-  font-family: var(--display);
-  padding: 3px;
-}
-.broadcast-points strong { font-size: clamp(22px, 3vw, 46px); line-height: 1; }
-.broadcast-points small { font-size: 10px; color: var(--muted); }
-
-.broadcast-center {
-  align-self: start;
-  display: grid;
-  gap: 5px;
-  text-align: center;
-  font: 600 clamp(11px, 1.2vw, 20px)/1.1 var(--display);
-  text-transform: uppercase;
-}
-.broadcast-center strong { background: #0b0c0f; border: 1px solid var(--line); padding: 7px 2px; }
-.broadcast-center span { color: var(--text); text-shadow: 0 1px 4px #000, 0 1px 4px #000; }
-
 .broadcast-bottom {
-  grid-row: 3;
   justify-self: center;
   width: min(740px, 100%);
   margin-bottom: clamp(0px, 1.8vh, 18px);
@@ -110,19 +58,6 @@ html, body {
 .broadcast-table .broadcast-total { background: #101215a8; font-weight: 700; }
 .broadcast-table thead .current { border-top: 3px solid var(--red); color: var(--text); }
 .broadcast-table tbody .current { background: #0003; }
-
-.overlay-scoreboard + #connection:not(:empty) {
-  position: fixed;
-  top: 11vh;
-  left: 50%;
-  transform: translateX(-50%);
-}
-@media (max-width: 580px) {
-  .broadcast-top { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); }
-  .broadcast-plate, .broadcast-plate.away { clip-path: none; padding-inline: 0; }
-  .broadcast-plate .team-logo { display: none; }
-  .broadcast-plate .fixture-team { padding-inline: 4px; }
-}
 
 .overlay-round {
   width: min(1160px, calc(100% - 32px));
