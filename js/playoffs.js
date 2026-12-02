@@ -1,7 +1,7 @@
 import {watchPlayoffs, watchResults, watchTeams} from './league-store.js';
 import {playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 
-const cards = [...document.querySelectorAll('.bracket article')];
+const cards = [...document.querySelectorAll('.playoff-round')];
 const status = document.querySelector('#playoff-status');
 const placeholders = [
   ['3º colocado', '4º colocado'],
@@ -16,10 +16,24 @@ function render() {
   const seeds = playoffs.seeds.length ? playoffs.seeds : qualifyingSeeds(regularResults);
   playoffBracket(seeds, playoffs.rounds).forEach((stage, index) => {
     const card = cards[index];
-    card.querySelectorAll('h3').forEach((heading, side) => {
+    card.dataset.complete = Boolean(stage.winner);
+    card.querySelectorAll('.playoff-slot').forEach((slot, side) => {
       const id = stage.teams[side];
       const name = id ? teamName(id, teams) : placeholders[index][side];
-      heading.textContent = stage.results.length ? name + ' · ' + stage.state.points[side] : name;
+      slot.dataset.team = Boolean(id);
+      slot.dataset.winner = Boolean(id && id === stage.winner);
+      slot.querySelector('h3').textContent = name;
+      slot.querySelector('.playoff-score').textContent = stage.results.length ? stage.state.points[side] : '—';
+      const emblem = slot.querySelector('.playoff-emblem');
+      const logo = teams[id]?.team.logo;
+      if (logo) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.src = logo;
+        emblem.replaceChildren(image);
+      } else {
+        emblem.textContent = id ? String.fromCharCode(64 + id) : '—';
+      }
     });
     card.querySelector('footer').textContent = stage.winner
       ? (index === 2 ? 'Campeã: ' : 'Classificada: ') + teamName(stage.winner, teams)
