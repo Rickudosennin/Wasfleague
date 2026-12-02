@@ -36,8 +36,9 @@ html .gd-head.gd-feature {
   mask-image: linear-gradient(90deg, transparent, black 28%);
 }
 .gd-partner {
-  grid-column: 2;
-  justify-self: end;
+  position: absolute;
+  top: clamp(16px, 2vw, 28px);
+  right: clamp(16px, 2vw, 28px);
   display: grid;
   justify-items: start;
   gap: 8px;
@@ -47,14 +48,25 @@ html .gd-head.gd-feature {
   border: 1px solid #ffffff22;
   border-radius: 4px;
 }
+.gd-partner:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .gd-partner small { color: #dee0e4; font-weight: 700; }
 .gd-partner img { display: block; width: clamp(108px, 12vw, 154px); max-width: 100%; height: auto; }
 @media (max-width: 600px) {
-  .gd-partner { grid-column: 1; justify-self: start; margin-top: 12px; }
+  .gd-partner {
+    position: static;
+    grid-column: 1;
+    justify-self: start;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .gd-partner small { display: none; }
+  .gd-partner img { width: 52px; }
 
   html .gd-head.gd-feature { grid-template-columns: minmax(0, 1fr); min-height: 215px; }
   .gd-feature-character { inset-inline-start: 34%; opacity: .45; }
   html .gd-feature h1 { font-size: clamp(38px, 10vw, 60px); }
 }
-</style></head><body class="league"><header><a style="grid-template-columns:auto 1fr;align-items:center" class="brand" href="./"><img src="assets/wasf-logo.svg" alt="WASF E-Sports" width="56" height="56" style="grid-row:1 / 3;grid-column:1;margin-right:10px;object-fit:contain;mix-blend-mode:lighten"><b>WASF<span>LEAGUE</span></b><small>COMPETITIVE SERIES</small></a><nav><a href="index.html">Início</a><a href="teams.html">Equipes</a><a href="standings.html">Classificação</a><a href="schedule.html">Calendário</a><a href="playoffs.html">Playoffs</a><a href="rules.html">Regulamento</a></nav><a class="season" href="admin.html">TEMPORADA 2027</a></header><main><section class="gd-head gd-feature" aria-labelledby="gameday-title"><div class="gd-feature-character" aria-hidden="true"></div><div class="gd-feature-copy"><img class="gd-feature-logo" src="https://fgchub.com.br/imagens/logos/logotkk8.png" alt="" width="118" height="36"><small>WASF TEKKEN LEAGUE / SEASON 2027</small><h1 id="gameday-title">GAMEDAY</h1><p id="gd-date"></p></div><div class="gd-partner"><small>Parceiro oficial</small><img src="assets/exitlag-white.png" alt="ExitLag"></div></section><div id="gd-matches"></div><p class="notice" id="sync" role="status"></p></main>
+</style></head><body class="league"><header><a style="grid-template-columns:auto 1fr;align-items:center" class="brand" href="./"><img src="assets/wasf-logo.svg" alt="WASF E-Sports" width="56" height="56" style="grid-row:1 / 3;grid-column:1;margin-right:10px;object-fit:contain;mix-blend-mode:lighten"><b>WASF<span>LEAGUE</span></b><small>COMPETITIVE SERIES</small></a><nav><a href="index.html">Início</a><a href="teams.html">Equipes</a><a href="standings.html">Classificação</a><a href="schedule.html">Calendário</a><a href="playoffs.html">Playoffs</a><a href="rules.html">Regulamento</a></nav><a class="season" href="admin.html">TEMPORADA 2027</a></header><main><section class="gd-head gd-feature" aria-labelledby="gameday-title"><div class="gd-feature-character" aria-hidden="true"></div><div class="gd-feature-copy"><img class="gd-feature-logo" src="https://fgchub.com.br/imagens/logos/logotkk8.png" alt="" width="118" height="36"><small>WASF TEKKEN LEAGUE / SEASON 2027</small><h1 id="gameday-title">GAMEDAY</h1><p id="gd-date"></p></div><a class="gd-partner" href="https://www.exitlag.com/refer/WASF" aria-label="ExitLag, parceiro oficial da WASF"><small>Parceiro oficial</small><picture><source media="(max-width: 600px)" srcset="assets/exitlag-symbol.png"><img src="assets/exitlag-white.png" alt="ExitLag"></picture></a></section><div id="gd-matches"></div><p class="notice" id="sync" role="status"></p></main>
 <footer class="site-footer league-footer">Desenvolvido por Rickudosennin</footer><script type="module" src="js/gameday.js?v=2"></script></body></html>
