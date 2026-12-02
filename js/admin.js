@@ -29,6 +29,7 @@ playoffStages.forEach((stage, index) => playoffGroup.append(new Option(stage.nam
 match.selectedIndex = 0;
 
 function render() {
+  get('obs-scoreboard').href = 'overlay.html?match=' + encodeURIComponent(match.value);
   const index = selectedStage();
   const roles = get('match-roles');
   roles.hidden = index === null;
