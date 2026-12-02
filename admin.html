@@ -21,13 +21,15 @@
     <label>Partida <select id="match"></select></label>
     <h2 id="score"></h2>
     <p id="match-roles" hidden></p>
-    <p>Overlays OBS · <a id="obs-scoreboard" href="overlay.html" target="_blank" rel="noopener">Placar do confronto</a> · <a href="overlay.html?view=round" target="_blank" rel="noopener">Painel da rodada</a></p>
+    <p>Overlays OBS · <a href="overlay.html" target="_blank" rel="noopener">Placar ao vivo</a> · <a id="obs-scoreboard" href="overlay.html" target="_blank" rel="noopener">Link fixo do confronto</a> · <a href="overlay.html?view=round" target="_blank" rel="noopener">Painel da rodada</a></p>
+    <button id="publish-obs" type="button" disabled>Exibir partida no OBS</button>
+    <p id="obs-status" role="status"></p>
     <button id="home" disabled>Vitória HOME</button>
     <button id="away" disabled>Vitória AWAY</button>
     <button id="undo" disabled>Desfazer</button>
   </section>
   <p id="status" role="status"></p>
 </main>
-<script type="module" src="js/admin.js"></script>
+<script type="module" src="js/admin.js?v=2"></script>
 </body>
 </html>

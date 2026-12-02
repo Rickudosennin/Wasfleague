@@ -186,17 +186,37 @@ function readPlayoffs(data) {
   return {seeds, rounds, revision: data?.revision ?? null};
 }
 
-export async function watchPlayoffs(onChange, onError) {
+async function watchMatchDocument(id, decode, onChange, onError) {
   try {
     const {store, db} = await connect();
-    const reference = store.doc(db, 'matches', 'playoffs');
+    const reference = store.doc(db, 'matches', id);
     store.onSnapshot(reference, {includeMetadataChanges: true}, snapshot => {
       if (snapshot.metadata.hasPendingWrites) return;
-      onChange(readPlayoffs(snapshot.data()), !snapshot.metadata.fromCache);
+      onChange(decode(snapshot.data()), !snapshot.metadata.fromCache);
     }, onError);
   } catch (error) {
     onError(error);
   }
+}
+
+export function watchPlayoffs(onChange, onError) {
+  return watchMatchDocument('playoffs', readPlayoffs, onChange, onError);
+}
+
+function broadcastMatch(value) {
+  if (typeof value !== 'string') return null;
+  return /^(?:playoff-[0-2]|[1-9]\d?)$/.test(value) &&
+    (value.startsWith('playoff-') || matchIds.has(Number(value))) ? value : null;
+}
+
+export function watchBroadcastMatch(onChange, onError) {
+  return watchMatchDocument('obs', data => broadcastMatch(data?.match), onChange, onError);
+}
+
+export function saveBroadcastMatch(value) {
+  const match = broadcastMatch(value);
+  if (!match) throw new Error('Confronto inválido.');
+  return editDocument('matches', 'obs', () => ({match}));
 }
 
 export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {

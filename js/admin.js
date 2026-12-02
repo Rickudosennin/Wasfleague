@@ -1,11 +1,16 @@
 import {schedule, score} from './league-engine.js';
-import {watchAdmin, watchResults, watchPlayoffs, watchTeams, signIn, signOut, saveRound, savePlayoffRound} from './league-store.js';
+import {watchAdmin, watchResults, watchPlayoffs, watchTeams, signIn, signOut, saveRound, savePlayoffRound, saveBroadcastMatch, watchBroadcastMatch} from './league-store.js?v=2';
 import {playoffStages, playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 
 const get = id => document.getElementById(id);
 const form = get('login');
 const match = get('match');
 const status = get('status');
+const obsStatus = get('obs-status');
+const publishButton = get('publish-obs');
+let publishingBroadcast = false;
+let selectionTouched = false;
+let broadcastLoaded = false;
 let authorized = false;
 let ready = false;
 let busy = false;
@@ -22,13 +27,15 @@ const selectedStage = () => match.value.startsWith('playoff-') ? Number(match.va
 const seeds = () => playoffs.seeds.length ? playoffs.seeds : qualifyingSeeds(results);
 
 for (const game of schedule()) {
-  regularGroup.append(new Option(game.date + ' · Equipe ' + game.home + ' × Equipe ' + game.away, game.id));
+  regularGroup.append(new Option(game.date + ' · ' + teamName(game.home, {}) + ' × ' + teamName(game.away, {}), game.id));
 }
 
 playoffStages.forEach((stage, index) => playoffGroup.append(new Option(stage.name, 'playoff-' + index)));
 match.selectedIndex = 0;
 
 function render() {
+  match.disabled = busy || publishingBroadcast;
+  publishButton.disabled = !authorized || busy || publishingBroadcast || !match.value;
   get('obs-scoreboard').href = 'overlay.html?match=' + encodeURIComponent(match.value);
   const index = selectedStage();
   const roles = get('match-roles');
@@ -137,7 +144,39 @@ async function record(side) {
   }
 }
 
-match.onchange = render;
+watchBroadcastMatch((active, connected) => {
+  if (!connected) return;
+  if (!broadcastLoaded && !selectionTouched && active) match.value = active;
+  broadcastLoaded = true;
+  const option = Array.from(match.options).find(item => item.value === active);
+  obsStatus.textContent = option ? 'No OBS: ' + option.text : 'No OBS: próximo confronto pendente.';
+  render();
+}, () => {
+  obsStatus.textContent = 'Não foi possível carregar a partida em exibição no OBS.';
+});
+
+async function publishBroadcast() {
+  if (!authorized || publishingBroadcast || busy || !match.value) return;
+  selectionTouched = true;
+  publishingBroadcast = true;
+  obsStatus.textContent = 'Atualizando partida no OBS…';
+  render();
+  try {
+    await saveBroadcastMatch(match.value);
+    obsStatus.textContent = 'No OBS: ' + match.selectedOptions[0].text;
+  } catch {
+    obsStatus.textContent = 'Não foi possível atualizar o OBS. Use Exibir partida no OBS para tentar novamente.';
+  } finally {
+    publishingBroadcast = false;
+    render();
+  }
+}
+
+match.onchange = () => {
+  render();
+  return publishBroadcast();
+};
+publishButton.onclick = publishBroadcast;
 get('home').onclick = () => record(0);
 get('away').onclick = () => record(1);
 get('undo').onclick = () => record(null);

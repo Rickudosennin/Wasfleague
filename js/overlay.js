@@ -1,6 +1,6 @@
 import {schedule, score} from './league-engine.js';
 import {playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
-import {watchResults, watchTeams, watchPlayoffs} from './league-store.js';
+import {watchResults, watchTeams, watchPlayoffs, watchBroadcastMatch} from './league-store.js?v=2';
 
 const root = document.querySelector('#overlay');
 const connection = document.querySelector('#connection');
@@ -12,7 +12,8 @@ const fixedMatch = matches.find(match => String(match.id) === matchParameter);
 const fixedPlayoff = ['playoff-0', 'playoff-1', 'playoff-2'].indexOf(matchParameter);
 const invalidMatch = matchParameter !== null && !fixedMatch && fixedPlayoff === -1;
 const unavailable = new Set();
-let results, playoffs;
+const followsAdmin = !isRound && matchParameter === null;
+let results, playoffs, broadcast;
 let teams = {};
 root.className = isRound ? 'overlay-round' : 'overlay-scoreboard';
 
@@ -135,9 +136,16 @@ function render() {
   if (invalidMatch) return message('Confronto inválido.');
   if (!results) return message('Carregando dados da liga…');
 
+  if (followsAdmin && broadcast === undefined && !unavailable.has('partida OBS')) {
+    return message('Carregando partida do OBS…');
+  }
+  const liveMatch = matches.find(match => String(match.id) === broadcast);
+  const livePlayoff = ['playoff-0', 'playoff-1', 'playoff-2'].indexOf(broadcast);
+  const playoffIndex = fixedPlayoff >= 0 ? fixedPlayoff : livePlayoff;
+
   const next = matches.find(match => score(results[match.id] ?? []).winner === null);
-  if (fixedMatch || (next && !isRound && fixedPlayoff === -1)) {
-    const match = fixedMatch ?? next;
+  if (fixedMatch || liveMatch || (next && !isRound && playoffIndex === -1)) {
+    const match = fixedMatch ?? liveMatch ?? next;
     const rounds = results[match.id] ?? [];
     return scoreboard([match.home, match.away], [0, 1], rounds, score(rounds), 40, true,
       match.date + ' · Temporada regular');
@@ -154,7 +162,7 @@ function render() {
   if (isRound) {
     return root.replaceChildren(roundHeader('Playoffs', 'WASF Tekken League 2027'), ...active.map(playoffCard));
   }
-  const stage = fixedPlayoff >= 0 ? bracket[fixedPlayoff] : active.find(game => !game.winner) ?? active.at(-1);
+  const stage = playoffIndex >= 0 ? bracket[playoffIndex] : active.find(game => !game.winner) ?? active.at(-1);
   if (!stage?.teams.every(Boolean)) return message('Confronto aguardando definição das equipes.');
   const order = stage.state.switched ? [1, 0] : [0, 1];
   return scoreboard(stage.teams, order, stage.results, stage.state, stage.target, false, stage.name);
@@ -165,7 +173,7 @@ function subscribe(name, watch, set) {
     if (ready) {
       unavailable.delete(name);
       set(value);
-    } else if (name === 'placares' && results) {
+    } else if ((name === 'placares' && results) || (name === 'partida OBS' && broadcast !== undefined)) {
       unavailable.add(name);
     }
     render();
@@ -179,3 +187,4 @@ render();
 subscribe('placares', watchResults, value => { results = value; });
 subscribe('equipes', watchTeams, value => { teams = value; });
 if (!fixedMatch) subscribe('playoffs', watchPlayoffs, value => { playoffs = value; });
+if (followsAdmin) subscribe('partida OBS', watchBroadcastMatch, value => { broadcast = value; });
