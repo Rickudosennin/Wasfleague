@@ -1,9 +1,10 @@
 import {freshTeam, watchAdmin, watchTeams, saveTeam} from './league-store.js';
+import {teams} from './league-engine.js';
 
 const $ = id => document.getElementById(id);
 const panel = $('team-editor');
 let snapshots = {};
-let data = Array.from({length: 7}, (_, index) => freshTeam(index + 1));
+let data = teams.map(({id}) => freshTeam(id));
 let current = 0;
 let draft;
 let revision;

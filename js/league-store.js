@@ -1,4 +1,4 @@
-import {schedule, score} from './league-engine.js';
+import {schedule, score, teams} from './league-engine.js';
 import {playoffAction, playoffBracket, qualifyingSeeds} from './playoff-engine.js';
 
 const adminUid = '9fa9U61y88eK5c6Py1vfdv4I1J32';
@@ -10,6 +10,7 @@ const config = {
   messagingSenderId: '1094931732973',
   appId: '1:1094931732973:web:fd1f1173fa9b196aee6fe4',
 };
+const teamIds = new Set(teams.map(team => team.id));
 const matchIds = new Set(schedule().map(match => match.id));
 let services;
 function connect() {
@@ -76,6 +77,7 @@ function readRounds(data, limit = 8) {
 const reversedFixtures = new Set([1, 3, 4, 5, 8, 9, 10, 12, 14, 16, 21]);
 
 function regularRoundSides(id, rounds) {
+  if (id > 42) return rounds;
   const turnId = id > 21 ? id - 21 : id;
   return reversedFixtures.has(turnId) ? rounds.map(side => 1 - side) : rounds;
 }
@@ -128,7 +130,7 @@ function readTeam(id, data) {
 }
 
 export function watchTeams(onChange, onError) {
-  return watchCollection('teams', (id, data) => id >= 1 && id <= 7 ? {
+  return watchCollection('teams', (id, data) => teamIds.has(id) ? {
     team: readTeam(id, data), revision: data.revision ?? null,
   } : undefined, onChange, onError);
 }
@@ -166,7 +168,7 @@ export function saveRound(id, expected, side) {
 }
 
 export function saveTeam(id, expectedRevision, draft) {
-  if (!Number.isInteger(id) || id < 1 || id > 7) throw new Error('Equipe inválida.');
+  if (!teamIds.has(id)) throw new Error('Equipe inválida.');
   const team = readTeam(id, draft);
   const revision = crypto.randomUUID();
   return editDocument('teams', id, data => {
@@ -181,7 +183,7 @@ export function saveTeam(id, expectedRevision, draft) {
 function readPlayoffs(data) {
   const ids = data?.seeds;
   const seeds = Array.isArray(ids) && ids.length === 4 && new Set(ids).size === 4 &&
-    ids.every(id => Number.isInteger(id) && id >= 1 && id <= 7) ? ids : [];
+    ids.every(id => teamIds.has(id)) ? ids : [];
   const rounds = [0, 1, 2].map(index => seeds.length ? readRounds(data?.['stage' + index], 11) : []);
   return {seeds, rounds, revision: data?.revision ?? null};
 }
