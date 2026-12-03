@@ -1,0 +1,35 @@
+/* WASF League — layout v2 (apresentação apenas; não altera dados nem JS) */
+:root{--lx-red:#dc2626;--lx-ln:#2a2f37;--lx-hi:#3d4450}
+html body{background:var(--bc-bg) radial-gradient(ellipse at 50% -10%,#2a1216,transparent 55%) no-repeat}
+html header{position:sticky;top:0;z-index:50;background:#0c0e11f2;backdrop-filter:blur(8px);border-bottom:1px solid var(--lx-ln);box-shadow:0 2px 0 var(--lx-red);flex-wrap:nowrap;padding-block:12px}
+html nav{flex:1;justify-content:center;gap:2px;flex-wrap:nowrap;font-family:var(--bc-display);letter-spacing:.08em;text-transform:uppercase}
+html nav a{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;white-space:nowrap;color:var(--bc-mute)}
+html nav a:hover{background:transparent;color:#fff;border-bottom-color:var(--lx-red)}
+html .season{border:1px solid var(--lx-red);color:#fff;font-family:var(--bc-display);letter-spacing:.12em;white-space:nowrap}
+html main{max-width:1240px;padding-top:24px}
+html h2{text-transform:uppercase;letter-spacing:.04em}
+html #ranking,html #agenda{border-radius:0;border-top:3px solid var(--lx-red)}
+html #ranking th{font-family:var(--bc-display);letter-spacing:.12em;color:var(--bc-mute);border-bottom:2px solid var(--lx-hi)}
+html #ranking tbody tr:hover{background:#ffffff08}
+html #ranking td:nth-child(2){text-transform:uppercase;font-family:var(--bc-display);letter-spacing:.03em;font-size:17px}
+html .leg-title{border-radius:0;text-transform:uppercase;letter-spacing:.1em;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+html .fixture,html .gd-card,html .gd-head,html article,html .roster-poster,html .match-card{border-radius:0}
+html .gd-card{border:1px solid var(--lx-ln);border-bottom:3px solid var(--lx-red);margin:14px 0}
+html .gd-side{border-top-width:4px}
+html .gd-label b{font-family:var(--bc-display);text-transform:uppercase;letter-spacing:.04em}
+html .gd-vs{font-size:clamp(18px,3.4vw,40px);color:#fff;padding:0 6px}
+html .gd-head.gd-feature{border-top:0;border-left:6px solid var(--lx-red)}
+html .team-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;scrollbar-width:thin}
+html .team-tabs button{flex:0 0 auto;border-radius:0}
+html .poster-title{text-transform:uppercase}
+html .playoff-board{border-radius:0}
+html table{min-width:0}
+html #table{overflow-x:auto}
+@media(max-width:900px){
+ html header{flex-wrap:wrap;gap:6px 12px}
+ html .brand{order:1}html .season{order:2;display:inline-block;margin-left:auto;padding:7px 9px;font-size:10px}
+ html nav{order:3;flex:0 0 100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;border-top:1px solid var(--lx-ln)}
+ html nav::-webkit-scrollbar{display:none}
+ html nav a{padding:10px 12px;font-size:13px}
+}
+@media(max-width:600px){html main{padding:14px 12px}html .gd-vs{font-size:16px}html #ranking td:nth-child(2){font-size:14px}}
