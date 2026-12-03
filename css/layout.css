@@ -126,3 +126,79 @@ html .rules-copy .format article{border-radius:0;background:var(--panel2);border
  html .gd-feature h1{font-size:clamp(54px,17vw,110px)}html .facts div{padding:4px 12px}html .facts b{font-size:22px}
  html #ranking td:nth-child(2){font-size:14px}
 }
+
+
+/* Cabeçalhos e componentes das páginas públicas */
+html body > header { justify-content: flex-start; }
+html body > header nav a[aria-current="page"] { color: var(--tx); border-bottom-color: var(--red); }
+.league-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  padding: clamp(28px, 5vw, 54px) 16px;
+  border-bottom: 3px solid var(--red);
+  background: #0c0d10;
+}
+.league-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(132deg, transparent 0 44px, #ffffff08 45px 46px),
+    radial-gradient(ellipse at 50% 90%, #4a1018, transparent 70%);
+}
+html .league-hero h1 {
+  margin: 8px 0;
+  font: 600 clamp(40px, 9vw, 100px)/1 var(--d);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+}
+.league-hero small { color: #ff7080; font-weight: 700; letter-spacing: .18em; }
+.league-hero p { margin: 0; color: #d3d7de; font: 500 clamp(14px, 2vw, 20px) var(--d); letter-spacing: .1em; text-transform: uppercase; }
+html .gd-partner { position: absolute; inset: 20px 20px auto auto; margin: 0; }
+html .gd-partner:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.ranking-criteria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ranking-criteria div { padding: 14px 18px; background: var(--panel); border: 1px solid var(--ln); color: var(--mu); }
+.ranking-criteria b { display: block; color: var(--red2); font: 600 24px var(--d); }
+html .round-date span:last-child { flex-basis: auto; }
+html .calendar-pause { margin: 0 0 12px; padding: 13px; text-align: center; border: 1px dashed var(--hi); color: var(--mu); }
+html .calendar-pause strong { color: var(--tx); }
+html .playoff-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+html .playoff-round, html .playoff-round:first-child, html .playoff-round:nth-child(2) {
+  display: grid;
+  grid-template-columns: minmax(138px, 1fr) minmax(0, 3fr) minmax(95px, .8fr);
+  align-items: stretch;
+  margin: 0;
+  border: 1px solid var(--ln);
+  background: var(--panel);
+  position: relative;
+}
+html .playoff-round:last-child { border-top: 3px solid var(--red); }
+html .playoff-round:not(:last-child)::after { content: ""; position: absolute; left: 24px; top: 100%; height: 30px; border-left: 1px solid var(--hi); }
+html .playoff-round h2 { margin: 0; padding: 18px; align-self: center; font-size: clamp(18px, 2.5vw, 28px); }
+html .playoff-round .playoff-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 14px; border-inline: 1px solid var(--ln); }
+html .playoff-round .playoff-pair::before, html .playoff-round .playoff-pair::after { display: none; }
+html .playoff-round footer { margin: 0; padding: 12px; align-self: center; text-align: center; color: #ffabb2; }
+html #rules { grid-template-columns: minmax(170px, 235px) minmax(0,1fr); align-items: start; }
+html #rules .rules-index { position: sticky; top: 84px; display: grid; }
+html .rules-copy section { scroll-margin-top: 86px; }
+html #sync:empty { display: none; }
+@media (max-width: 900px) {
+  html body > header .season { display: block; margin-left: auto; }
+  html #rules { grid-template-columns: minmax(0,1fr); }
+  html #rules .rules-index { position: static; display: flex; flex-wrap: nowrap; overflow-x: auto; }
+  html #rules .rules-index a { white-space: nowrap; border-left: 0; border-bottom: 2px solid var(--ln); }
+  html .rules-copy section { scroll-margin-top: 110px; }
+  html .playoff-round, html .playoff-round:first-child, html .playoff-round:nth-child(2) { grid-template-columns: minmax(0,1fr); }
+  html .playoff-round .playoff-pair { padding: 0 12px; border: 0; }
+}
+@media (max-width: 600px) {
+  html .gd-partner { inset: 12px 12px auto auto; padding: 0; border: 0; background: transparent; }
+  html .gd-partner small { display: none; }
+  html .gd-partner img { width: 48px; height: 48px; }
+  html .gd-feature-copy { padding-top: 18px; }
+  .ranking-criteria { grid-template-columns: minmax(0, 1fr); }
+  html .playoff-round .playoff-pair { grid-template-columns: minmax(0,1fr); }
+}

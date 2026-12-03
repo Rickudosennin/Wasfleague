@@ -1,4 +1,5 @@
 import{dates,restingTeam,schedule,score}from './league-engine.js';
+import {regularRanking} from './playoff-engine.js';
 import {watchResults, watchTeams} from './league-store.js';
 let rosters={},results={};
 const matches=schedule();
@@ -20,6 +21,7 @@ function render(){
 const next=matches.find(m=>score(results[m.id]||[]).winner===null);
 renderCharacter(next?.date);
 const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls||'';if(txt!==undefined)n.textContent=txt;return n};
+const ranking = new Map(regularRanking(matches, results).map(team => [team.id, team]));
 const root=document.querySelector('#gd-matches');root.replaceChildren();
 const letter=id=>String.fromCharCode(64+id);
 const tname=id=>rosters[id]?.team.name||'Equipe '+letter(id);
@@ -27,13 +29,15 @@ const facts=document.querySelector('#gd-facts');
 if(next){
  const round=dates.indexOf(next.date)+1,rest=restingTeam(matches,next.date);
  document.querySelector('#gd-date').textContent='Rodada '+round+' | Temporada 2027';
- facts.replaceChildren(...[['RODADA',String(round).padStart(2,'0')+' / 18'],['DATA',next.date+'/2027'],['HORÁRIO','20H BRT'],['TURNO',next.leg===1?'TURNO':'RETURNO'],['FOLGA',tname(rest).toUpperCase()]].map(([k,v])=>{const d=el('div');d.append(el('em','',k),el('b','',v));return d}));
+ facts.replaceChildren(...[['RODADA',String(round).padStart(2,'0')+' / '+dates.length],['DATA',next.date+'/2027'],['HORÁRIO','20H BRT'],['TURNO',next.leg===1?'TURNO':'RETURNO'],['FOLGA',tname(rest).toUpperCase()]].map(([k,v])=>{const d=el('div');d.append(el('em','',k),el('b','',v));return d}));
 }else{document.querySelector('#gd-date').textContent='Temporada regular encerrada';facts.replaceChildren()}
 function side(id,role){
  const t=rosters[id]?.team||{},w=el('div','team '+role.toLowerCase());w.style.setProperty('--t',t.color||'#a51d2c');
  const th=el('div','th'),lg=el('span','lg');
  if(t.logo){const im=el('img');im.src=t.logo;im.alt='';lg.classList.add('has-logo');lg.append(im)}else lg.textContent=letter(id);
- const info=el('div');info.append(el('h3','',t.name||'Equipe '+letter(id)),el('p','',role));th.append(lg,info);
+ const row = ranking.get(id);
+ const form = role+' · '+row.wins+'V '+(row.played-row.wins)+'D · '+row.points+' pts';
+ const info=el('div');info.append(el('h3','',t.name||'Equipe '+letter(id)),el('p','',form));th.append(lg,info);
  const ul=el('ul','pl');
  (t.players||Array.from({length:4},()=>({}))).forEach((p,i)=>{
   const li=el('li',p.captain||(!t.players?.some(x=>x.captain)&&i===1)?'cap':''),ph=el('div','ph');
