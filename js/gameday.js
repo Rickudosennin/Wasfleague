@@ -1,29 +1,17 @@
-import{restingTeam,schedule,score}from './league-engine.js';
+import{dates,restingTeam,schedule,score}from './league-engine.js';
 import {watchResults, watchTeams} from './league-store.js';
 let rosters={},results={};
 const matches=schedule();
-const characterArt = new Map([
-  ['08/01', 'jin'], // Jin
-  ['15/01', 'kaz'], // Kazuya
-  ['22/01', 'rei'], // Reina
-  ['29/01', 'kin'], // King
-  ['05/02', 'hwo'], // Hwoarang
-  ['12/02', 'ali'], // Alisa
-  ['19/02', 'lar'], // Lars
-  ['26/02', 'jun'], // Jun
-  ['05/03', 'lil'], // Lili
-  ['12/03', 'hei'], // Heihachi
-  ['19/03', 'cla'], // Clive
-  ['02/04', 'dvj'], // Devil Jin
-]);
+const artIds=['jin','kaz','rei','kin','hwo','ali','lar','jun','lil','hei','cla','dvj'];
+const characterArt=new Map(artIds.map((id,i)=>[dates[i],id]));
 const character = document.querySelector('.gd-feature-character');
 
 function renderCharacter(date) {
   const id = characterArt.get(date);
-  if (id) {
+  if (id && character) {
     character.style.setProperty('--gameday-art',
       `url("https://fgchub.com.br/imagens/tekken8/full/TK8_ch_${id}_icon_new_webp_0.webp")`);
-  } else {
+  } else if (character) {
     character.style.removeProperty('--gameday-art');
   }
 }
@@ -31,7 +19,31 @@ function renderCharacter(date) {
 function render(){
 const next=matches.find(m=>score(results[m.id]||[]).winner===null);
 renderCharacter(next?.date);
-const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls;if(txt)n.textContent=txt;return n};const root=document.querySelector('#gd-matches');root.replaceChildren();document.querySelector('#gd-date').textContent=next?next.date+'/2027 · 20H BRT · '+(next.leg===1?'TURNO':'RETURNO')+' · FOLGA: '+(rosters[restingTeam(matches,next.date)]?.team.name||'Equipe '+String.fromCharCode(64+restingTeam(matches,next.date))):'Temporada regular encerrada';function side(id,role){let t=rosters[id]?.team||{},s=el('div','gd-side '+role.toLowerCase());s.style.setProperty('--team',t.color||'#a51d2c');let photos=el('div','gd-photos');for(let p of (t.players||Array.from({length:4},()=>({})))){let v=el('div','gd-player');if(p.photo){let im=el('img','');im.src=p.photo;im.alt=p.name||'';v.append(im)}else v.append(el('span','','FOTO'));photos.append(v)}let label=el('div','gd-label');if(t.logo){let im=el('img','');im.src=t.logo;im.alt='';label.append(im)}label.append(el('b','',t.name||'Equipe '+String.fromCharCode(64+id)),el('small','',role));s.append(photos,label);return s}if(next)for(let m of matches.filter(x=>x.date===next.date)){let card=el('article','gd-card');card.append(side(m.home,'HOME'),el('div','gd-vs',results[m.id]?.length ? score(results[m.id]).points.join(' : ') : 'VS'),side(m.away,'AWAY'));root.append(card)}
+const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls||'';if(txt!==undefined)n.textContent=txt;return n};
+const root=document.querySelector('#gd-matches');root.replaceChildren();
+const letter=id=>String.fromCharCode(64+id);
+const tname=id=>rosters[id]?.team.name||'Equipe '+letter(id);
+const facts=document.querySelector('#gd-facts');
+if(next){
+ const round=dates.indexOf(next.date)+1,rest=restingTeam(matches,next.date);
+ document.querySelector('#gd-date').textContent='Rodada '+round+' | Temporada 2027';
+ facts.replaceChildren(...[['RODADA',String(round).padStart(2,'0')+' / 18'],['DATA',next.date+'/2027'],['HORÁRIO','20H BRT'],['TURNO',next.leg===1?'TURNO':'RETURNO'],['FOLGA',tname(rest).toUpperCase()]].map(([k,v])=>{const d=el('div');d.append(el('em','',k),el('b','',v));return d}));
+}else{document.querySelector('#gd-date').textContent='Temporada regular encerrada';facts.replaceChildren()}
+function side(id,role){
+ const t=rosters[id]?.team||{},w=el('div','team '+role.toLowerCase());w.style.setProperty('--t',t.color||'#a51d2c');
+ const th=el('div','th'),lg=el('span','lg');
+ if(t.logo){const im=el('img');im.src=t.logo;im.alt='';lg.classList.add('has-logo');lg.append(im)}else lg.textContent=letter(id);
+ const info=el('div');info.append(el('h3','',t.name||'Equipe '+letter(id)),el('p','',role));th.append(lg,info);
+ const ul=el('ul','pl');
+ (t.players||Array.from({length:4},()=>({}))).forEach((p,i)=>{
+  const li=el('li',p.captain||(!t.players?.some(x=>x.captain)&&i===1)?'cap':''),ph=el('div','ph');
+  if(p.photo){const im=el('img');im.src=p.photo;im.alt=p.name||'';im.style.setProperty('--x',(p.x??0)+'%');im.style.setProperty('--y',(p.y??0)+'%');im.style.setProperty('--scale',(p.scale??100)/100);ph.append(im)}else ph.append(el('span','','FOTO'));
+  li.append(ph,el('b','',p.name||'Player '+(i+1)));if(li.classList.contains('cap'))li.append(el('em','','CAP'));ul.append(li)});
+ w.append(th,ul);return w}
+if(next)matches.filter(x=>x.date===next.date).forEach((m,i)=>{
+ const card=el('article','m'),h=el('header');h.append(el('b','','JOGO '+(i+1)),el('span','',m.date+' · 20H BRT'));
+ const mb=el('div','mb'),sc=el('div','sc');sc.append(el('b','',results[m.id]?.length?score(results[m.id]).points.join(' : '):'VS'));
+ mb.append(side(m.home,'HOME'),sc,side(m.away,'AWAY'));card.append(h,mb);root.append(card)});
 }
 render();
 const reportError = () => { document.querySelector('#sync').textContent = 'Dados da liga temporariamente indisponíveis.'; };
