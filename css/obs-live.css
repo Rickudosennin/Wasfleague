@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@700;800&display=swap');
+
+:root { font-size: min(1vw, 1.77778vh); color: #fff; font-family: Barlow, Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #100c13; }
+p, h1 { margin: 0; }
+.scene {
+  --accent: #ff4257;
+  --glow: #86172b;
+  width: 100rem;
+  height: 56.25rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 3.5rem 5rem;
+  background: radial-gradient(ellipse at 48% 40%, var(--glow), transparent 68%), #100c13;
+}
+.closing .scene { --accent: #fa9279; --glow: #642538; }
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  background: repeating-linear-gradient(129deg, transparent 0 3.8rem, #ffffff13 3.8rem 3.88rem);
+  mask-image: linear-gradient(100deg, #000, transparent 49%, #000);
+  animation: drift 15s ease-in-out infinite alternate;
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 1.75rem;
+  pointer-events: none;
+  border: 1px solid #ffd3df4a;
+  border-top: .22rem solid var(--accent);
+}
+header, footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #f9dbe1;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+section { align-self: center; text-align: center; }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 11rem;
+  aspect-ratio: 1;
+  margin: 0 auto 1.65rem;
+  padding: .7rem;
+  background: #100b13;
+  border: 1px solid #ffd2d763;
+  border-radius: 50%;
+  isolation: isolate;
+  box-shadow: 0 0 3.4rem #08050a99;
+}
+.mark img { display: block; width: 100%; mix-blend-mode: screen; }
+h1 {
+  font: 800 8.5rem/.94 'Barlow Condensed', Impact, sans-serif;
+  letter-spacing: .018em;
+  text-transform: uppercase;
+  text-shadow: 0 .3rem 1.5rem #0009;
+}
+section p { margin-top: 1.5rem; color: #f9dbe1; font-size: 2rem; font-weight: 700; }
+.website { text-transform: lowercase; }
+.partner { display: grid; justify-items: end; gap: .45rem; font-size: .78rem; }
+.partner img { display: block; width: 8rem; }
+@keyframes drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@media (prefers-reduced-motion: reduce) { .scene::before { animation: none; } }
