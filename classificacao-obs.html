@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Classificação para OBS | WASF League</title>
+  <link rel="stylesheet" href="css/obs-standings.css">
+  <link rel="icon" href="assets/wasf-logo.svg">
+</head>
+<body>
+  <main aria-labelledby="obs-title">
+    <section class="board">
+      <header class="heading">
+        <div class="league-mark"><img src="assets/wasf-logo.svg" alt="WASF"></div>
+        <div class="heading-copy">
+          <p>WASF TEKKEN LEAGUE <span>·</span> TEMPORADA 2027</p>
+          <h1 id="obs-title">Classificação</h1>
+          <p class="progress" id="progress">Carregando classificação</p>
+        </div>
+        <div class="partner"><span>PARCEIRO OFICIAL</span><img src="assets/exitlag-white.png" alt="ExitLag"></div>
+      </header>
+      <table aria-label="Classificação da fase regular da WASF Tekken League">
+        <colgroup><col class="rank-col"><col><col class="points-col"><col class="stat-col"><col class="stat-col"><col class="stat-col"></colgroup>
+        <thead>
+          <tr><th rowspan="2" scope="col">POS.</th><th rowspan="2" scope="col">EQUIPE</th><th rowspan="2" scope="col">PONTOS</th><th rowspan="2" scope="col">SALDO FT</th><th colspan="2" scope="colgroup">RESTANTES</th></tr>
+          <tr><th scope="col">HOME</th><th scope="col">AWAY</th></tr>
+        </thead>
+        <tbody id="standings"></tbody>
+      </table>
+      <footer><span><i></i> TOP 4 · PLAYOFFS</span><span>SALDO FT · VITÓRIAS MENOS DERROTAS EM SÉRIES</span></footer>
+      <p id="sync" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="js/obs-standings.js"></script>
+</body>
+</html>
