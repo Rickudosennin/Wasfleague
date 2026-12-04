@@ -23,7 +23,21 @@ main {
 }
 .board { position: relative; }
 .heading { display: grid; grid-template-columns: 7rem 1fr auto; align-items: center; gap: 1.25rem; margin-bottom: 1.15rem; }
-.league-mark img { display: block; width: 100%; mix-blend-mode: lighten; }
+.league-mark {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  aspect-ratio: 1;
+  isolation: isolate;
+  background: #100b13;
+  border: 1px solid #ffd2d763;
+  border-radius: 50%;
+}
+.league-mark img {
+  display: block;
+  width: 91%;
+  mix-blend-mode: screen;
+}
 .heading p, h1 { margin: 0; }
 .heading-copy > p:first-child, .partner span, footer, thead {
   font-weight: 800;
