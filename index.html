@@ -1,3 +1,17 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WASF League | Tekken 8</title><link rel="stylesheet" href="css/style.css?v=5"><link rel="stylesheet" href="css/gameday.css?v=2"><link rel="icon" href="assets/wasf-logo.svg"><link rel="stylesheet" href="css/layout.css?v=5"></head><body class="league"><header><a class="brand" href="./"><img src="assets/wasf-logo.svg" alt="" width="40" height="40"><b>WASF <span>LEAGUE</span></b></a><nav aria-label="Menu principal"><a href="index.html" aria-current="page">GAMEDAY</a><a href="teams.html">Equipes</a><a href="standings.html">Classificação</a><a href="schedule.html">Calendário</a><a href="playoffs.html">Playoffs</a><a href="rules.html">Regulamento</a></nav><a class="season" href="admin.html">TEMPORADA 2027</a></header><section class="gd-head gd-feature" aria-labelledby="gameday-title"><div class="gd-feature-character" aria-hidden="true"></div><div class="gd-feature-copy"><small>WASF TEKKEN LEAGUE</small><h1 id="gameday-title">GAMEDAY</h1><div class="sub" id="gd-date"></div><a class="gd-partner" href="https://www.exitlag.com/refer/WASF" target="_blank" rel="noopener" aria-label="ExitLag, parceiro oficial da WASF"><small>PARCEIRO OFICIAL</small><picture><source media="(max-width: 600px)" srcset="assets/exitlag-symbol.png"><img src="assets/exitlag-white.png" alt="ExitLag"></picture></a><div class="facts" id="gd-facts"></div></div></section><main><div id="gd-matches"></div><p class="notice" id="sync" role="status"></p></main>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WASF League | Tekken 8</title><link rel="stylesheet" href="css/style.css?v=5"><link rel="stylesheet" href="css/gameday.css?v=2"><link rel="icon" href="assets/wasf-logo.svg"><link rel="stylesheet" href="css/layout.css?v=5"><style>
+html .gd-feature > .gd-partner {
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: 10px 14px;
+  background: #101215;
+}
+html .gd-feature > .gd-partner img { display: block; width: 138px; height: auto; }
+@media (max-width: 600px) {
+  html .gd-feature > .gd-partner { padding: 0; background: transparent; }
+  html .gd-feature > .gd-partner img { width: 48px; height: 48px; }
+}
+</style></head><body class="league"><header><a class="brand" href="./"><img src="assets/wasf-logo.svg" alt="" width="40" height="40"><b>WASF <span>LEAGUE</span></b></a><nav aria-label="Menu principal"><a href="index.html" aria-current="page">GAMEDAY</a><a href="teams.html">Equipes</a><a href="standings.html">Classificação</a><a href="schedule.html">Calendário</a><a href="playoffs.html">Playoffs</a><a href="rules.html">Regulamento</a></nav><a class="season" href="admin.html">TEMPORADA 2027</a></header><section class="gd-head gd-feature" aria-labelledby="gameday-title"><div class="gd-feature-character" aria-hidden="true"></div><div class="gd-feature-copy"><small>WASF TEKKEN LEAGUE</small><h1 id="gameday-title">GAMEDAY</h1><div class="sub" id="gd-date"></div><div class="facts" id="gd-facts"></div></div><a class="gd-partner" href="https://www.exitlag.com/refer/WASF" target="_blank" rel="noopener" aria-label="ExitLag, parceiro oficial da WASF"><small>PARCEIRO OFICIAL</small><picture><source media="(max-width: 600px)" srcset="assets/exitlag-symbol.png"><img src="assets/exitlag-white.png" alt="ExitLag"></picture></a></section><main><div id="gd-matches"></div><p class="notice" id="sync" role="status"></p></main>
 <footer class="site-footer league-footer">Desenvolvido por Rickudosennin</footer><script type="module" src="js/gameday.js?v=3"></script></body></html>
