@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@600;700;800&display=swap');
+:root { font: min(1vw, 1.77778vh) Barlow, Arial, sans-serif; color: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+p, h1, h2, ul { margin: 0; }
+.versus-scene {
+  width: 100rem;
+  height: 56.25rem;
+  padding: 2.5rem 3rem;
+  overflow: hidden;
+  background: repeating-linear-gradient(131deg, transparent 0 4rem, #ffffff0b 4rem 4.07rem),
+    radial-gradient(ellipse at left bottom, #123a52, transparent 62%),
+    radial-gradient(ellipse at right bottom, #581829, transparent 62%), #0c0e16;
+}
+.versus-header {
+  display: grid;
+  grid-template-columns: 10rem 1fr 10rem;
+  place-items: center;
+  height: 9.5rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+.versus-header p { font-size: 1.1rem; color: #ecd3da; font-weight: 800; letter-spacing: .12em; }
+.versus-mark { width: 6.5rem; padding: .4rem; background: #100b13; border: 1px solid #ffd2d763; border-radius: 50%; isolation: isolate; }
+.versus-mark img { display: block; width: 100%; mix-blend-mode: screen; }
+.versus-partner img { width: 8rem; margin-top: .6rem; }
+h1, h2, .versus-name, .versus-badge { font-family: 'Barlow Condensed', Impact, sans-serif; }
+h1 { font-size: 5.4rem; line-height: .95; margin: .25rem 0 .45rem; }
+.versus-board { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr); align-items: center; margin-top: 1.65rem; }
+.versus-team { --accent: #86e4ff; --tint: #142c3b; min-width: 0; padding: 1rem; background: linear-gradient(165deg, var(--tint), #11111c 70%); border: 1px solid #ffffff40; border-top: .25rem solid var(--accent); }
+.versus-team.away { --accent: #ff8399; --tint: #3b1828; }
+.versus-side { height: 5.2rem; display: flex; align-items: center; justify-content: space-between; }
+.versus-side h2 { color: var(--accent); font-size: 3.9rem; letter-spacing: .1em; }
+.versus-side img { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+.versus-players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; padding: 0; list-style: none; }
+.versus-player { min-width: 0; text-align: center; background: #0e1019; }
+.versus-portrait { position: relative; display: grid; place-items: center; overflow: hidden; height: 22rem; background: linear-gradient(150deg, var(--tint), #191825); border-bottom: .16rem solid var(--accent); }
+.versus-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.versus-portrait span { color: #e7cdd5; font-weight: 700; font-size: .85rem; }
+.versus-captain { position: absolute; top: .45rem; right: .35rem; padding: .22rem .38rem; background: #14121f; text-transform: uppercase; font-size: .7rem; }
+.versus-player strong { display: block; padding: .5rem .2rem; font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.versus-name { min-height: 5rem; display: grid; place-items: center; padding: .4rem .5rem; text-align: center; text-transform: uppercase; font-size: 3.2rem; line-height: 1; font-weight: 800; overflow-wrap: anywhere; }
+.versus-badge { text-align: center; font-size: 2.65rem; font-weight: 800; }
+.overlay-message { grid-column: 1 / -1; text-align: center; padding: 3rem; font-size: 2rem; }
+#connection { position: absolute; bottom: -1.7rem; right: 0; color: #ffc8d4; font-size: .9rem; }
+#connection:empty { display: none; }

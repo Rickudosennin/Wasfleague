@@ -5,7 +5,8 @@ import {watchResults, watchTeams, watchPlayoffs, watchBroadcastMatch} from './le
 const root = document.querySelector('#overlay');
 const connection = document.querySelector('#connection');
 const query = new URLSearchParams(location.search);
-const isRound = query.get('view') === 'round';
+const isVersus = root.hasAttribute('data-versus');
+const isRound = !isVersus && query.get('view') === 'round';
 const matchParameter = isRound ? null : query.get('match');
 const matches = schedule();
 const fixedMatch = matches.find(match => String(match.id) === matchParameter);
@@ -15,7 +16,7 @@ const unavailable = new Set();
 const followsAdmin = !isRound && matchParameter === null;
 let results, playoffs, broadcast;
 let teams = {};
-root.className = isRound ? 'overlay-round' : 'overlay-scoreboard';
+root.className = isVersus ? 'versus-board' : isRound ? 'overlay-round' : 'overlay-scoreboard';
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -131,6 +132,46 @@ function roundHeader(title, subtitle) {
   return header;
 }
 
+function versusTeam(id, role) {
+  const roster = teams[id]?.team;
+  const panel = node('section', 'versus-team ' + role.toLowerCase());
+  const header = node('header', 'versus-side');
+  header.append(node('h2', '', role));
+  if (roster?.logo) {
+    const logo = node('img');
+    logo.src = roster.logo;
+    logo.alt = '';
+    header.append(logo);
+  }
+  const players = node('ul', 'versus-players');
+  for (let i = 0; i < 4; i++) {
+    const player = roster?.players?.[i];
+    const card = node('li', 'versus-player');
+    const frame = node('div', 'versus-portrait');
+    frame.append(node('span', '', 'Foto em breve'));
+    if (player?.photo) {
+      const photo = node('img');
+      photo.alt = '';
+      photo.style.transform = 'translate(' + (player.x ?? 0) + '%, ' + (player.y ?? 0) +
+        '%) scale(' + (player.scale ?? 100) / 100 + ')';
+      photo.addEventListener('error', () => photo.remove(), {once: true});
+      photo.src = player.photo;
+      frame.append(photo);
+    }
+    if (player?.captain) frame.append(node('b', 'versus-captain', 'Capitão'));
+    card.append(frame, node('strong', '', player?.name || 'Jogador ' + (i + 1)));
+    players.append(card);
+  }
+  panel.append(header, players, node('p', 'versus-name', teamName(id, teams)));
+  return panel;
+}
+
+function versus(ids, title) {
+  document.querySelector('#versus-stage').textContent = title;
+  root.replaceChildren(versusTeam(ids[0], 'HOME'), node('span', 'versus-badge', 'VS'),
+    versusTeam(ids[1], 'AWAY'), connection);
+}
+
 function render() {
   connection.textContent = unavailable.size ? 'Dados ao vivo indisponíveis' : '';
   if (invalidMatch) return message('Confronto inválido.');
@@ -147,6 +188,7 @@ function render() {
   if (fixedMatch || liveMatch || (next && !isRound && playoffIndex === -1)) {
     const match = fixedMatch ?? liveMatch ?? next;
     const rounds = results[match.id] ?? [];
+    if (isVersus) return versus([match.home, match.away], 'Fase regular · ' + match.date);
     return scoreboard([match.home, match.away], [0, 1], rounds, score(rounds), 40, true,
       match.date + ' · Temporada regular');
   }
@@ -165,6 +207,7 @@ function render() {
   const stage = playoffIndex >= 0 ? bracket[playoffIndex] : active.find(game => !game.winner) ?? active.at(-1);
   if (!stage?.teams.every(Boolean)) return message('Confronto aguardando definição das equipes.');
   const order = stage.state.switched ? [1, 0] : [0, 1];
+  if (isVersus) return versus(order.map(side => stage.teams[side]), stage.name);
   return scoreboard(stage.teams, order, stage.results, stage.state, stage.target, false, stage.name);
 }
 
