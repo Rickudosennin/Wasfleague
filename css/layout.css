@@ -20,7 +20,7 @@ html .tag{font:600 11px var(--b);letter-spacing:.1em;border:1px solid var(--hi);
 html .site-footer{max-width:1240px;margin:36px auto 0;padding:20px 28px;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}
 html .notice{margin:0;color:var(--mu)}
 /* hero (gameday) */
-html .gd-head.gd-feature{position:relative;overflow:hidden;display:block;text-align:center;min-height:0;padding:48px 24px 40px;margin:-30px calc(50% - 50vw) 0;width:100vw;max-width:none;border:0;border-bottom:3px solid var(--red);border-radius:0;background:#0c0d10;isolation:isolate}
+html .gd-head.gd-feature{position:relative;overflow:hidden;display:block;text-align:center;min-height:0;padding:48px 24px 40px;margin:0;width:auto;max-width:none;border:0;border-bottom:3px solid var(--red);border-radius:0;background:#0c0d10;isolation:isolate}
 html .gd-feature::before{content:"";position:absolute;inset:-40%;z-index:-2;background:conic-gradient(from 200deg at 50% 70%,#0c0d10,#4a1018 18%,#0c0d10 40%,#220b10 70%,#0c0d10);animation:lxsp 30s linear infinite}
 html .gd-feature::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(132deg,transparent 0 44px,#ffffff08 45px 46px)}
 @keyframes lxsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html .gd-feature::before{animation:none}}
