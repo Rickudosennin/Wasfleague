@@ -72,3 +72,25 @@ section p { margin-top: 1.5rem; color: #f9dbe1; font-size: 2rem; font-weight: 70
 .partner img { display: block; width: 8rem; }
 @keyframes drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
 @media (prefers-reduced-motion: reduce) { .scene::before { animation: none; } }
+
+.countdown {
+  display: inline-grid;
+  justify-items: center;
+  gap: .25rem;
+  margin-top: 1.15rem;
+  min-width: 13rem;
+  padding: .55rem 1.5rem .7rem;
+  border: 1px solid #ffd3df70;
+  background: #100b13db;
+}
+.countdown span {
+  color: #f9dbe1;
+  font-size: .85rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.countdown time {
+  font: 800 3.55rem/1 'Barlow Condensed', Impact, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
