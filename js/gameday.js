@@ -1,6 +1,6 @@
 import{dates,restingTeam,schedule,score}from './league-engine.js';
 import {regularRanking} from './playoff-engine.js';
-import {watchResults, watchTeams} from './league-store.js';
+import {watchCasters, watchResults, watchTeams} from './league-store.js';
 let rosters={},results={};
 const matches=schedule();
 const artIds=['jin','kaz','rei','kin','hwo','ali','lar','jun','lil','hei','cla','dvj'];
@@ -53,3 +53,15 @@ render();
 const reportError = () => { document.querySelector('#sync').textContent = 'Dados da liga temporariamente indisponíveis.'; };
 watchResults((documents, ready) => { if (ready) { results = documents; document.querySelector('#sync').textContent = ''; render(); } }, reportError);
 watchTeams((documents, ready) => { if (ready) { rosters = documents; render(); } }, reportError);
+
+watchCasters(({casters}, ready) => {
+  if (!ready) return;
+  const list = casters.filter(caster => caster.name), box = document.querySelector('#gd-casters');
+  box.hidden = !list.length;
+  document.querySelector('#gd-caster-list').replaceChildren(...list.map(caster => {
+    const li = document.createElement('li'), av = document.createElement('span'), name = document.createElement('b');
+    av.className = 'av';
+    if (caster.photo) { const im = document.createElement('img'); im.src = caster.photo; im.alt = ''; av.append(im); } else av.textContent = caster.name[0].toUpperCase();
+    name.textContent = caster.name; li.append(av, name); return li;
+  }));
+}, () => {});

@@ -1,0 +1,34 @@
+/* WASF League — casters */
+html .cs-hero{padding:34px 28px 26px;border-bottom:3px solid var(--red);background:#0c0d10;text-align:center}
+html .cs-hero small{font:700 13px var(--b);letter-spacing:.2em;color:#ff7080}
+html .cs-hero h1{font:600 clamp(48px,9vw,96px)/1 var(--d);text-transform:uppercase;margin:6px 0 4px}
+html .cs-hero p{margin:0;color:var(--mu)}
+.cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cs{background:var(--panel);border:1px solid var(--ln);display:flex;flex-direction:column}
+.cs .ph{aspect-ratio:4/5;background:linear-gradient(160deg,#2b313b,#1a1d23 60%,#3a1219);display:grid;place-items:center;border-bottom:3px solid var(--red);overflow:hidden}
+.cs .ph img{width:100%;height:100%;object-fit:cover}
+.cs .ph span{font:600 96px var(--d);color:#ffffff22}
+.cs .bd{padding:16px 18px 18px;display:grid;gap:12px}
+.cs h3{font:600 34px/1 var(--d);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
+.cs .lk{display:flex;gap:8px;flex-wrap:wrap}
+.cs .lk a{border:1px solid var(--hi);padding:7px 11px;font:600 12px var(--b);letter-spacing:.08em;color:var(--tx);text-transform:uppercase}
+.cs .lk a:hover{border-color:var(--red)}
+.cs-empty{color:var(--mu)}
+#caster-editor{background:var(--panel);border:1px solid var(--ln);padding:14px 18px}
+#caster-editor summary{cursor:pointer;font:600 18px var(--d);letter-spacing:.06em;text-transform:uppercase}
+#caster-editor .ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:16px 0}
+#caster-editor article{display:grid;gap:8px;align-content:start}
+#caster-editor label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+#caster-editor input[type=text],#caster-editor input[type=url]{width:100%;box-sizing:border-box}
+.bc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;background:var(--panel);border:1px solid var(--ln);border-left:4px solid var(--red);padding:14px 20px}
+.bc[hidden]{display:none}
+.bc .t b{display:block;font:600 22px var(--d);letter-spacing:.08em;text-transform:uppercase}
+.bc .t span{color:var(--mu);font-size:13px}
+.bc ul{display:flex;gap:26px;margin:0;padding:0;list-style:none;justify-content:center;flex-wrap:wrap}
+.bc li{display:flex;align-items:center;gap:10px}
+.bc .av{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#3d4450,#1a1d23);border:2px solid var(--red);display:grid;place-items:center;font:600 18px var(--d);overflow:hidden}
+.bc .av img{width:100%;height:100%;object-fit:cover}
+.bc li b{font:600 18px/1 var(--d);text-transform:uppercase}
+.bc a.go{border:1px solid var(--hi);padding:9px 14px;font:700 12px var(--b);letter-spacing:.1em}
+.bc a.go:hover{border-color:var(--red)}
+@media(max-width:900px){.cs-grid,#caster-editor .ed{grid-template-columns:1fr}.bc{grid-template-columns:1fr}.bc ul{flex-direction:column;gap:12px;align-items:flex-start}}

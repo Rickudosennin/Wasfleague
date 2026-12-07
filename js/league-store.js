@@ -252,3 +252,50 @@ export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {
     };
   });
 }
+
+const casterSlots = 3;
+const casterNetworks = ['twitch', 'youtube', 'instagram', 'x'];
+function readLink(value) {
+  if (typeof value !== 'string' || value.length > 200) return '';
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+export function freshCasters() {
+  return Array.from({length: casterSlots}, () => ({
+    name: '', photo: '', links: Object.fromEntries(casterNetworks.map(key => [key, ''])),
+  }));
+}
+
+function readCasters(data) {
+  const list = Array.isArray(data?.casters) ? data.casters : [];
+  return {
+    casters: freshCasters().map((caster, index) => {
+      const value = list[index] ?? {};
+      return {
+        name: typeof value.name === 'string' ? value.name.trim().slice(0, 80) : '',
+        photo: image(value.photo),
+        links: Object.fromEntries(casterNetworks.map(key => [key, readLink(value.links?.[key])])),
+      };
+    }),
+    revision: data?.revision ?? null,
+  };
+}
+
+export function watchCasters(onChange, onError) {
+  return watchMatchDocument('casters', readCasters, onChange, onError);
+}
+
+export function saveCasters(expectedRevision, draft) {
+  const {casters} = readCasters({casters: draft});
+  return editDocument('matches', 'casters', data => {
+    if ((data?.revision ?? null) !== expectedRevision) {
+      throw new Error('Os casters foram alterados em outra sessão. Recarregue antes de salvar.');
+    }
+    return {casters, revision: crypto.randomUUID()};
+  });
+}
