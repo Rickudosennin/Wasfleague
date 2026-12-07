@@ -254,7 +254,7 @@ export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {
 }
 
 const casterSlots = 3;
-const casterNetworks = ['twitch', 'youtube', 'instagram', 'x'];
+const casterNetworks = ['twitch', 'youtube', 'instagram', 'tiktok', 'x'];
 function readLink(value) {
   if (typeof value !== 'string' || value.length > 200) return '';
   try {
