@@ -11,8 +11,9 @@ html .cs-hero p{margin:0;color:var(--mu)}
 .cs .bd{padding:16px 18px 18px;display:grid;gap:12px}
 .cs h3{font:600 34px/1 var(--d);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
 .cs .lk{display:flex;gap:8px;flex-wrap:wrap}
-.cs .lk a{border:1px solid var(--hi);padding:7px 11px;font:600 12px var(--b);letter-spacing:.08em;color:var(--tx);text-transform:uppercase}
-.cs .lk a:hover{border-color:var(--red)}
+.cs .lk a{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--hi);color:var(--tx)}
+.cs .lk a svg{width:20px;height:20px}
+.cs .lk a:hover{border-color:var(--red);color:#fff;background:var(--panel2)}
 .cs-empty{color:var(--mu)}
 #caster-editor{background:var(--panel);border:1px solid var(--ln);padding:14px 18px}
 #caster-editor summary{cursor:pointer;font:600 18px var(--d);letter-spacing:.06em;text-transform:uppercase}
