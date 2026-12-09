@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jogador | WASF League</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/player.css">
+</head>
+<body>
+  <main class="league-player">
+    <a id="team-return" href="teams.html">← Equipes</a>
+    <p id="profile-status" role="status">Carregando jogador…</p>
+    <article id="profile" hidden>
+      <section class="profile-hero">
+        <div class="profile-copy">
+          <p id="profile-team"></p>
+          <h1 id="profile-name"></h1>
+          <table class="profile-stats">
+            <caption>Desempenho na liga</caption>
+            <thead><tr><th scope="col">Categoria</th><th scope="col">Vitórias</th><th scope="col">Derrotas</th><th scope="col">Aproveitamento</th></tr></thead>
+            <tbody id="profile-stats"></tbody>
+          </table>
+        </div>
+        <img id="profile-photo" alt="" hidden>
+      </section>
+      <section class="profile-characters">
+        <h2>Personagens utilizados</h2>
+        <p id="character-empty">Nenhum personagem registrado.</p>
+        <ul id="character-usage"></ul>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="js/player.js?v=2"></script>
+</body>
+</html>

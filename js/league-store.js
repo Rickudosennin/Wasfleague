@@ -1,3 +1,4 @@
+import {addLineup, readLineups} from './player-results.js?v=2';
 import {schedule, score, teams} from './league-engine.js';
 import {playoffAction, playoffBracket, qualifyingSeeds} from './playoff-engine.js';
 
@@ -10,6 +11,21 @@ const config = {
   messagingSenderId: '1094931732973',
   appId: '1:1094931732973:web:fd1f1173fa9b196aee6fe4',
 };
+export function watchPlayerResults(onChange, onError) {
+  return watchCollection('matches', (id, data) => {
+    if (!matchIds.has(id)) return;
+    const rounds = readRegularRounds(id, data);
+    return {rounds, lineups: readLineups(data, rounds)};
+  }, onChange, onError);
+}
+
+export function watchPlayoffPlayerResults(onChange, onError) {
+  return watchMatchDocument('playoffs', data => {
+    const {seeds, rounds, revision} = readPlayoffs(data);
+    return {seeds, rounds, revision, lineups: rounds.map((sets, index) => readLineups(data?.['stage' + index], sets))};
+  }, onChange, onError);
+}
+
 const teamIds = new Set(teams.map(team => team.id));
 const matchIds = new Set(schedule().map(match => match.id));
 let services;
@@ -151,7 +167,11 @@ async function editDocument(collection, id, update) {
   });
 }
 
-export function saveRound(id, expected, side) {
+function setResults(rounds, lineups) {
+  return lineups.some(Boolean) ? {rounds, lineups} : {rounds};
+}
+
+export function saveRound(id, expected, side, lineup) {
   if (!matchIds.has(id)) throw new Error('Partida inválida.');
   return editDocument('matches', id, async (data, transaction, store, db) => {
     const playoffs = await transaction.get(store.doc(db, 'matches', 'playoffs'));
@@ -162,11 +182,13 @@ export function saveRound(id, expected, side) {
     if (JSON.stringify(rounds) !== JSON.stringify(expected)) {
       throw new Error('O placar mudou. Confira o resultado antes de tentar novamente.');
     }
-    if (side === null) return {rounds: regularRoundSides(id, rounds.slice(0, -1))};
+    if (side === null) return setResults(regularRoundSides(id, rounds.slice(0, -1)),
+      addLineup(data, rounds, side));
     if ((side !== 0 && side !== 1) || score(rounds).winner !== null) {
       throw new Error('Resultado inválido para esta partida.');
     }
-    return {rounds: regularRoundSides(id, [...rounds, side])};
+    return setResults(regularRoundSides(id, [...rounds, side]),
+      addLineup(data, rounds, side, lineup, side, Number(score(rounds).next.slice(-1))));
   });
 }
 
@@ -224,7 +246,7 @@ export function saveBroadcastMatch(value) {
   return editDocument('matches', 'obs', () => ({match}));
 }
 
-export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {
+export function savePlayoffRound(index, expectedRevision, expectedSeeds, side, lineup) {
   return editDocument('matches', 'playoffs', async (data, transaction, store, db) => {
     const state = readPlayoffs(data);
     if (state.revision !== expectedRevision) {
@@ -242,13 +264,21 @@ export function savePlayoffRound(index, expectedRevision, expectedSeeds, side) {
       throw new Error('A classificação mudou. Confira os classificados.');
     }
     const bracket = playoffBracket(seeds, state.rounds);
+    const stage = bracket[index];
     state.rounds[index] = playoffAction(bracket, index, side);
+    const stageData = state.rounds.map((rounds, stageIndex) => {
+      const previous = data?.['stage' + stageIndex];
+      if (index !== stageIndex) return setResults(rounds, readLineups(previous, rounds));
+      const winner = rounds.at(-1);
+      return setResults(rounds, addLineup(previous, stage.results, side, lineup, winner,
+        Number(stage.state.next?.slice(-1))));
+    });
     return {
       seeds: state.rounds.some(rounds => rounds.length) ? seeds : [],
       revision: crypto.randomUUID(),
-      stage0: {rounds: state.rounds[0]},
-      stage1: {rounds: state.rounds[1]},
-      stage2: {rounds: state.rounds[2]},
+      stage0: stageData[0],
+      stage1: stageData[1],
+      stage2: stageData[2],
     };
   });
 }

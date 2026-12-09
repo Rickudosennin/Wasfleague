@@ -1,5 +1,6 @@
+import {renderLineup, selectedLineup, resetLineup} from './admin-lineup.js?v=2';
 import {schedule, score} from './league-engine.js';
-import {watchAdmin, watchResults, watchPlayoffs, watchTeams, signIn, signOut, saveRound, savePlayoffRound, saveBroadcastMatch, watchBroadcastMatch} from './league-store.js?v=2';
+import {watchAdmin, watchPlayerResults, watchPlayoffPlayerResults, watchTeams, signIn, signOut, saveRound, savePlayoffRound, saveBroadcastMatch, watchBroadcastMatch} from './league-store.js?v=4';
 import {playoffStages, playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 
 const get = id => document.getElementById(id);
@@ -15,6 +16,7 @@ let authorized = false;
 let ready = false;
 let busy = false;
 let results = {};
+let regularLineups = {};
 let teams = {};
 let playoffs = {seeds: [], rounds: [], revision: null};
 let playoffsReady = false;
@@ -53,6 +55,9 @@ function render() {
       : index === 0 && !seeds().length ? 'Finalize a fase regular para definir as equipes.' : 'Finalize o confronto anterior.';
     get('home').disabled = get('away').disabled = locked || Boolean(stage.winner);
     get('undo').disabled = locked || !stage.results.length || bracket.slice(index + 1).some(next => next.results.length);
+    renderLineup(assigned ? [stage.teams[home], stage.teams[away]] : [], teams,
+      match.value + ':' + stage.results.length, locked || Boolean(stage.winner), stage.state.next,
+      previousPlayers(playoffs.lineups?.[index]?.at(-1), stage.state.switched));
     return;
   }
   const rounds = results[match.value] ?? [];
@@ -65,6 +70,10 @@ function render() {
   }
   get('home').disabled = get('away').disabled = locked || state.winner !== null;
   get('undo').disabled = locked || rounds.length === 0;
+  const fixture = schedule().find(game => String(game.id) === match.value);
+  renderLineup(fixture ? [fixture.home, fixture.away] : [], teams,
+    match.value + ':' + rounds.length, locked || state.winner !== null, state.next,
+    previousPlayers(regularLineups[match.value]?.at(-1)));
 }
 
 watchAdmin(isAdmin => {
@@ -75,8 +84,14 @@ watchAdmin(isAdmin => {
   render();
 }, () => { status.textContent = 'Autenticação indisponível.'; });
 
-watchResults((documents, connected) => {
-  results = documents;
+function previousPlayers(lineup, swapped = false) {
+  const names = [lineup?.first?.name, lineup?.second?.name];
+  return swapped ? names.reverse() : names;
+}
+
+watchPlayerResults((documents, connected) => {
+  results = Object.fromEntries(Object.entries(documents).map(([id, value]) => [id, value.rounds]));
+  regularLineups = Object.fromEntries(Object.entries(documents).map(([id, value]) => [id, value.lineups]));
   ready = connected;
   render();
 }, () => {
@@ -85,7 +100,7 @@ watchResults((documents, connected) => {
   render();
 });
 
-watchPlayoffs((value, connected) => {
+watchPlayoffPlayerResults((value, connected) => {
   playoffs = value;
   playoffsReady = connected;
   render();
@@ -129,11 +144,14 @@ async function record(side) {
   render();
   try {
     const index = selectedStage();
+    const swap = index !== null && playoffBracket(seeds(), playoffs.rounds)[index].state.switched;
+    const lineup = side === null ? null : selectedLineup(swap);
     if (index === null) {
-      await saveRound(Number(match.value), results[match.value] ?? [], side);
+      await saveRound(Number(match.value), results[match.value] ?? [], side, lineup);
     } else {
-      await savePlayoffRound(index, playoffs.revision, seeds(), side);
+      await savePlayoffRound(index, playoffs.revision, seeds(), side, lineup);
     }
+    resetLineup();
     status.textContent = 'Placar publicado.';
   } catch (error) {
     status.textContent = error.code ? 'Não foi possível publicar o placar.' : error.message;
