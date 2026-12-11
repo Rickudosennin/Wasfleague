@@ -1,5 +1,7 @@
 import {dates, schedule, score} from './league-engine.js';
-import {watchBroadcastCasters, watchResults} from './league-store.js?v=casters';
+import {watchBroadcastCasters, watchResults, watchTeams} from './league-store.js?v=casters';
+import {teamName} from './playoff-engine.js';
+
 const params = new URLSearchParams(location.search);
 for (const id of ['caster1', 'caster2', 'caster3', 'titulo', 'info']) {
   const value = params.get(id)?.trim();
@@ -22,18 +24,36 @@ watchBroadcastCasters((settings, ready) => {
 const matches = schedule();
 const titleOverride = params.get('titulo')?.trim();
 const infoOverride = params.get('info')?.trim();
+let results;
+let teams;
 
-watchResults((results, ready) => {
-  if (!ready) return;
+function renderNextMatch() {
+  if (!results) return;
   const next = matches.find(match => score(results[match.id] ?? []).winner === null);
+  const round = next ? dates.indexOf(next.date) + 1 : null;
   if (!titleOverride) {
     document.getElementById('titulo').textContent = next
-      ? 'Próxima rodada · Rodada ' + (dates.indexOf(next.date) + 1)
+      ? 'Próximo confronto · Rodada ' + round + ' · ' + next.date + '/2027'
       : 'Fase regular encerrada';
   }
   if (!infoOverride) {
     document.getElementById('info').textContent = next
-      ? next.date + '/2027 · 20h BRT'
+      ? (teams ? teamName(next.home, teams) + ' × ' + teamName(next.away, teams) : 'Carregando equipes…')
       : 'Acompanhe os playoffs em wasfleague.com.br';
   }
+}
+
+watchResults((value, ready) => {
+  if (!ready) return;
+  results = value;
+  renderNextMatch();
 }, () => {});
+
+watchTeams((value, ready) => {
+  if (!ready) return;
+  teams = value;
+  renderNextMatch();
+}, () => {
+  teams ??= {};
+  renderNextMatch();
+});
