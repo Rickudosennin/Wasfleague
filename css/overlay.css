@@ -52,19 +52,19 @@ html, body {
 .broadcast-table th:first-child { width: 41%; }
 .broadcast-table thead { color: var(--muted); font-size: clamp(9px, .8vw, 12px); }
 .broadcast-table tbody { font: 600 clamp(13px, 1.15vw, 18px)/1.15 var(--display); }
-.broadcast-table tbody .home { background: #681321; }
-.broadcast-table tbody .away { background: #242730; }
+.broadcast-table tbody .home { background: #172a50; }
+.broadcast-table tbody .away { background: #5d1327; }
 .broadcast-team-label { display: flex; align-items: center; gap: 5px; text-align: left; }
 .broadcast-team-role {
   flex: none;
   min-width: 4ch;
   padding: 2px 4px;
   background: #101215;
-  color: #ffd5dd;
+  color: #d3e3ff;
   font: 800 clamp(8px, .65vw, 11px)/1 var(--display);
   text-align: center;
 }
-.away .broadcast-team-role { color: #d3e3ff; }
+.broadcast-table .away .broadcast-team-role { color: #ffd5dd; }
 .broadcast-team-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .broadcast-table .broadcast-total { background: #101215a8; font-weight: 700; }
 .broadcast-table thead .current { border-top: 3px solid var(--red); color: var(--text); }
