@@ -28,6 +28,16 @@
     <p><a href="classificacao-obs.html" target="_blank" rel="noopener">Tabela de classificação para OBS</a></p>
     <p><a href="confronto-obs.html" target="_blank" rel="noopener">Apresentação do confronto para OBS</a></p>
     <p><a href="casters-obs.html" target="_blank" rel="noopener">Cena principal dos casters para OBS</a></p>
+    <details id="caster-obs-settings">
+      <summary>Configurar cena dos casters</summary>
+      <p><label>Quantidade de casters <select id="caster-count"><option value="3">3</option><option value="2">2</option></select></label></p>
+      <p><label>Caster 1 <input id="caster-name-1" type="text" maxlength="60" autocomplete="off"></label></p>
+      <p><label>Caster 2 <input id="caster-name-2" type="text" maxlength="60" autocomplete="off"></label></p>
+      <p id="caster-third-field"><label>Caster 3 <input id="caster-name-3" type="text" maxlength="60" autocomplete="off"></label></p>
+      <p><label>URL para o OBS <input id="caster-obs-url" type="url" readonly size="48"></label></p>
+      <p><button type="button" id="copy-caster-obs">Copiar URL</button> <a id="preview-caster-obs" href="casters-obs.html" target="_blank" rel="noopener">Abrir prévia</a></p>
+      <p role="status" id="caster-obs-status"></p>
+    </details>
     <p><a href="abertura-obs.html" target="_blank" rel="noopener">Abertura da live para OBS</a></p>
     <p><a href="encerramento-obs.html" target="_blank" rel="noopener">Encerramento da live para OBS</a></p>
     <button id="publish-obs" type="button" disabled>Exibir partida no OBS</button>
@@ -40,5 +50,6 @@
   <p id="status" role="status"></p>
 </main>
 <script type="module" src="js/admin.js?v=5"></script>
+<script src="js/admin-casters.js" defer></script>
 </body>
 </html>

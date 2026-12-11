@@ -40,10 +40,10 @@ h1 { font: 800 5.6rem/.9 'Barlow Condensed', Impact, sans-serif; text-transform:
   box-shadow: 0 0 2rem #ff4f6336;
 }
 .feature { position: absolute; left: 4rem; top: 15.2rem; width: 128rem; height: 72rem; }
-.casters { position: absolute; left: 141.6rem; top: 13.2rem; display: grid; gap: .5rem; }
-.camera { width: 46.4rem; height: 26.1rem; outline-color: #8d99c4; }
+.casters { position: absolute; left: 140rem; top: 12rem; display: grid; gap: 1.4rem; }
+.camera { width: 48rem; height: 27rem; outline-color: #8d99c4; }
 figcaption {
-  width: 46.4rem;
+  width: 48rem;
   height: 2.8rem;
   padding: 0 1.1rem;
   background: linear-gradient(90deg, #262b49, #111422);
