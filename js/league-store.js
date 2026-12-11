@@ -243,7 +243,7 @@ export function watchBroadcastMatch(onChange, onError) {
 export function saveBroadcastMatch(value) {
   const match = broadcastMatch(value);
   if (!match) throw new Error('Confronto inválido.');
-  return editDocument('matches', 'obs', () => ({match}));
+  return editDocument('matches', 'obs', data => ({...data, match}));
 }
 
 export function savePlayoffRound(index, expectedRevision, expectedSeeds, side, lineup) {
@@ -328,4 +328,20 @@ export function saveCasters(expectedRevision, draft) {
     }
     return {casters, revision: crypto.randomUUID()};
   });
+}
+
+function casterSettings(value) {
+  return {
+    count: value?.count === 2 ? 2 : 3,
+    names: [0, 1, 2].map(index => typeof value?.names?.[index] === 'string' ? value.names[index].trim().slice(0, 60) : ''),
+  };
+}
+
+export function watchBroadcastCasters(onChange, onError) {
+  return watchMatchDocument('obs', data => data?.casters ? casterSettings(data.casters) : null, onChange, onError);
+}
+
+export function saveBroadcastCasters(value) {
+  const casters = casterSettings(value);
+  return editDocument('matches', 'obs', data => ({...data, casters}));
 }

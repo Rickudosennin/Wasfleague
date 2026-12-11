@@ -36,6 +36,7 @@
       <p id="caster-third-field"><label>Caster 3 <input id="caster-name-3" type="text" maxlength="60" autocomplete="off"></label></p>
       <p><label>URL para o OBS <input id="caster-obs-url" type="url" readonly size="48"></label></p>
       <p><button type="button" id="copy-caster-obs">Copiar URL</button> <a id="preview-caster-obs" href="casters-obs.html" target="_blank" rel="noopener">Abrir prévia</a></p>
+      <p><button type="button" id="publish-caster-obs" disabled>Publicar casters no OBS</button></p>
       <p role="status" id="caster-obs-status"></p>
     </details>
     <p><a href="abertura-obs.html" target="_blank" rel="noopener">Abertura da live para OBS</a></p>
@@ -49,7 +50,7 @@
   </section>
   <p id="status" role="status"></p>
 </main>
-<script type="module" src="js/admin.js?v=5"></script>
-<script src="js/admin-casters.js" defer></script>
+<script type="module" src="js/admin.js?v=casters"></script>
+<script type="module" src="js/admin-casters.js?v=2"></script>
 </body>
 </html>

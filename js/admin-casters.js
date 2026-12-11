@@ -1,44 +1,71 @@
+import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-store.js?v=casters';
 (() => {
   const get = id => document.getElementById(id);
   const count = get('caster-count');
   const names = [1, 2, 3].map(index => get('caster-name-' + index));
   const output = get('caster-obs-url');
   const status = get('caster-obs-status');
-  const storageKey = 'wasf-obs-casters';
+  const publish = get('publish-caster-obs');
+  let authorized = false;
+  let ready = false;
+  let dirty = false;
+  let saving = false;
+  const url = new URL('casters-obs.html', location.href).href;
+  output.value = url;
+  get('preview-caster-obs').href = url;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved) {
-      count.value = saved.count === '2' ? '2' : '3';
-      names.forEach((input, index) => { input.value = saved.names?.[index] ?? ''; });
-    }
-  } catch {
-    // The link generator still works when browser storage is unavailable.
-  }
-
-  function updateLink() {
+  function syncControls() {
     const two = count.value === '2';
-    const third = get('caster-third-field');
-    third.hidden = two;
-    names[2].disabled = two;
-    const url = new URL('casters-obs.html', location.href);
-    if (two) url.searchParams.set('casters', '2');
-    names.slice(0, Number(count.value)).forEach((input, index) => {
-      const name = input.value.trim();
-      if (name) url.searchParams.set('caster' + (index + 1), name);
-    });
-    output.value = url.href;
-    get('preview-caster-obs').href = url.href;
-    status.textContent = '';
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({count: count.value, names: names.map(input => input.value)}));
-    } catch {
-      // Saving preferences is optional.
-    }
+    get('caster-third-field').hidden = two;
+    count.disabled = !authorized || !ready || saving;
+    names.forEach((input, index) => { input.disabled = count.disabled || (two && index === 2); });
+    publish.disabled = count.disabled || !dirty;
   }
 
-  count.addEventListener('change', updateLink);
-  names.forEach(input => input.addEventListener('input', updateLink));
+  function changed() {
+    dirty = true;
+    status.textContent = 'Alterações ainda não publicadas.';
+    syncControls();
+  }
+
+  count.addEventListener('change', changed);
+  names.forEach(input => input.addEventListener('input', changed));
+  watchAdmin(value => {
+    authorized = value;
+    syncControls();
+  }, () => {
+    authorized = false;
+    syncControls();
+  });
+  watchBroadcastCasters((settings, connected) => {
+    if (!connected) return;
+    ready = true;
+    if (!dirty && settings) {
+      count.value = String(settings.count);
+      names.forEach((input, index) => { input.value = settings.names[index]; });
+    }
+    syncControls();
+  }, () => {
+    ready = false;
+    status.textContent = 'Não foi possível carregar a configuração dos casters.';
+    syncControls();
+  });
+
+  publish.addEventListener('click', async () => {
+    if (publish.disabled) return;
+    saving = true;
+    syncControls();
+    try {
+      await saveBroadcastCasters({count: Number(count.value), names: names.map(input => input.value)});
+      dirty = false;
+      status.textContent = 'Publicado no OBS.';
+    } catch {
+      status.textContent = 'Não foi possível publicar a configuração. Tente novamente.';
+    } finally {
+      saving = false;
+      syncControls();
+    }
+  });
   get('copy-caster-obs').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(output.value);
@@ -48,5 +75,5 @@
       status.textContent = 'Pressione Ctrl+C para copiar a URL.';
     }
   });
-  updateLink();
+  syncControls();
 })();
