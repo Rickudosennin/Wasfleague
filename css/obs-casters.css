@@ -27,8 +27,8 @@ main::after {
   animation: flare 7s ease-in-out infinite alternate;
 }
 header { position: absolute; inset: 2.5rem 4rem auto; display: flex; align-items: center; gap: 2rem; }
-.league-mark { width: 8rem; padding: .5rem; border-radius: 50%; background: #110c17; isolation: isolate; }
-.league-mark img { display: block; width: 100%; mix-blend-mode: screen; }
+.league-mark { width: 8rem; padding: .5rem; mix-blend-mode: screen; }
+.league-mark img { display: block; width: 100%; }
 h1 { font: 800 5.6rem/.9 'Barlow Condensed', Impact, sans-serif; text-transform: uppercase; }
 .season, .partner span { color: #ffc0ce; font-size: 1.45rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .season { margin-bottom: .45rem; }
