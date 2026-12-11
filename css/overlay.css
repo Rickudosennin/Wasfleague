@@ -28,7 +28,7 @@ html, body {
 
 .broadcast-bottom {
   justify-self: center;
-  width: min(740px, 100%);
+  width: min(540px, 100%);
   margin-bottom: clamp(0px, 1.8vh, 18px);
   border: 1px solid var(--line);
   background: #101215;
@@ -39,22 +39,33 @@ html, body {
   text-transform: uppercase;
   font-weight: 800;
   letter-spacing: .05em;
-  font-size: clamp(10px, 1vw, 15px);
+  font-size: clamp(9px, .8vw, 12px);
   color: var(--muted);
-  margin: 5px 0;
+  margin: 3px 0;
 }
 .broadcast-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .broadcast-table th, .broadcast-table td {
-  padding: clamp(3px, .7vh, 9px) 4px;
+  padding: clamp(2px, .35vh, 4px) 4px;
   text-align: center;
   border: 1px solid #ffffff26;
 }
-.broadcast-table th:first-child { width: 32%; }
-.broadcast-table thead { color: var(--muted); font-size: clamp(10px, 1vw, 15px); }
-.broadcast-table tbody { font: 600 clamp(13px, 1.5vw, 24px)/1.15 var(--display); }
+.broadcast-table th:first-child { width: 41%; }
+.broadcast-table thead { color: var(--muted); font-size: clamp(9px, .8vw, 12px); }
+.broadcast-table tbody { font: 600 clamp(13px, 1.15vw, 18px)/1.15 var(--display); }
 .broadcast-table tbody .home { background: #681321; }
 .broadcast-table tbody .away { background: #242730; }
-.broadcast-team-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.broadcast-team-label { display: flex; align-items: center; gap: 5px; text-align: left; }
+.broadcast-team-role {
+  flex: none;
+  min-width: 4ch;
+  padding: 2px 4px;
+  background: #101215;
+  color: #ffd5dd;
+  font: 800 clamp(8px, .65vw, 11px)/1 var(--display);
+  text-align: center;
+}
+.away .broadcast-team-role { color: #d3e3ff; }
+.broadcast-team-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .broadcast-table .broadcast-total { background: #101215a8; font-weight: 700; }
 .broadcast-table thead .current { border-top: 3px solid var(--red); color: var(--text); }
 .broadcast-table tbody .current { background: #0003; }

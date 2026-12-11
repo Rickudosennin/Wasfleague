@@ -90,7 +90,11 @@ function scoreboard(ids, order, rounds, state, target, regular, title) {
   const body = node('tbody');
   order.forEach((side, index) => {
     const row = node('tr', index === 0 ? 'home' : 'away');
-    const name = node('th', 'broadcast-team-name', teamName(ids[side], teams));
+    const name = node('th', 'broadcast-team-name');
+    const label = node('span', 'broadcast-team-label');
+    label.append(node('span', 'broadcast-team-role', index === 0 ? 'HOME' : 'AWAY'),
+      node('span', 'broadcast-team-text', teamName(ids[side], teams)));
+    name.append(label);
     name.scope = 'row';
     row.append(name);
     details.legs.forEach(step => {
