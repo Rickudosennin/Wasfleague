@@ -7,9 +7,10 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/public-preview.css?v=2">
 </head>
 <body>
-  <main class="league-player">
+  <main class="league-player" data-league-private>
     <a id="team-return" href="teams.html">← Equipes</a>
     <p id="profile-status" role="status">Carregando jogador…</p>
     <article id="profile" hidden>
@@ -31,7 +32,7 @@
         <ul id="character-usage"></ul>
       </section>
     </article>
-  </main>
-  <script type="module" src="js/player.js?v=2"></script>
+  </main><section class="league-preview" aria-labelledby="preview-title"><img src="assets/wasf-logo.svg" alt="WASF" width="84" height="84"><small>WASF TEKKEN LEAGUE · 2027</small><h2 id="preview-title">Em breve, atualizações</h2><p>Estamos preparando a temporada. Confira o regulamento oficial.</p><a href="rules.html">VER REGULAMENTO</a></section>
+  <script type="module" src="js/public-preview.js?v=1" data-page-module="js/player.js?v=2"></script>
 </body>
 </html>

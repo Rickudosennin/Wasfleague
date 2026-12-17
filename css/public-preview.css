@@ -1,0 +1,4 @@
+html:not(.league-admin-view) [data-league-private]{display:none!important}
+html.league-admin-view .league-preview{display:none!important}
+.league-preview{box-sizing:border-box;max-width:1100px;margin:24px auto;padding:clamp(32px,7vw,84px) 20px;text-align:center;border:1px solid var(--bc-line,#34343c);border-radius:6px;background:var(--bc-panel,#15151b);color:var(--bc-text,#fff);display:grid;justify-items:center;gap:16px}
+.league-preview img{object-fit:contain;mix-blend-mode:lighten;background:transparent}.league-preview small{font-weight:700;letter-spacing:.15em;color:var(--bc-brand,#e34b56)}.league-preview h2{font-size:clamp(25px,5vw,48px);margin:0;line-height:1.15}.league-preview p{margin:0;opacity:.8}.league-preview a{display:inline-block;padding:12px 20px;border:1px solid currentColor;border-radius:4px;color:inherit;font-weight:700;text-decoration:none}
