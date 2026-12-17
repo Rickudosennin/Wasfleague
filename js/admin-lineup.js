@@ -17,7 +17,7 @@ export function renderLineup(ids, teams, key, locked, format, previousPlayers) {
     return;
   }
   const rosters = ids.map(id => teams[id]?.team);
-  const signature = JSON.stringify([key, ids, previousPlayers, rosters.map(team => team?.players.map(player => player.name))]);
+  const signature = JSON.stringify([key, ids, previousPlayers, rosters.map(team => [...(team?.players ?? []), ...(team?.reserves ?? [])].map(player => player.name))]);
   if (signature === activeKey) return;
   activeKey = signature;
 
@@ -37,9 +37,11 @@ export function renderLineup(ids, teams, key, locked, format, previousPlayers) {
     const player = addField('Jogador', document.createElement('select'));
     player.append(new Option('Selecione', ''));
     const previous = playerKey(previousPlayers[index] ?? '');
-    for (const entry of team?.players ?? []) {
+    const reserves = team?.reserves ?? [];
+    for (const entry of [...(team?.players ?? []), ...reserves]) {
       const rested = Boolean(previous) && playerKey(entry.name) === previous;
-      const option = new Option(rested ? entry.name + ' · jogou o set anterior' : entry.name, entry.name);
+      const label = entry.name + (reserves.includes(entry) ? ' · reserva' : '');
+      const option = new Option(rested ? label + ' · jogou o set anterior' : label, entry.name);
       option.disabled = rested;
       player.append(option);
     }

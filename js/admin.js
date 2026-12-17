@@ -1,6 +1,6 @@
-import {renderLineup, selectedLineup, resetLineup} from './admin-lineup.js?v=2';
+import {renderLineup, selectedLineup, resetLineup} from './admin-lineup.js?v=3';
 import {schedule, score} from './league-engine.js';
-import {watchAdmin, watchPlayerResults, watchPlayoffPlayerResults, watchTeams, signIn, signOut, saveRound, savePlayoffRound, saveBroadcastMatch, watchBroadcastMatch} from './league-store.js?v=casters';
+import {watchAdmin, watchPlayerResults, watchPlayoffPlayerResults, watchTeams, signIn, signOut, saveRound, savePlayoffRound, saveBroadcastMatch, watchBroadcastMatch} from './league-store.js?v=casters2';
 import {playoffStages, playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 
 const get = id => document.getElementById(id);

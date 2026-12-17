@@ -1,4 +1,4 @@
-import {watchTeams, watchPlayerResults, watchPlayoffPlayerResults} from './league-store.js?v=3';
+import {watchTeams, watchPlayerResults, watchPlayoffPlayerResults} from './league-store.js?v=4';
 import {schedule} from './league-engine.js';
 import {playoffBracket} from './playoff-engine.js';
 import {playerKey} from './player-results.js';
@@ -49,7 +49,7 @@ function render() {
       count(stage.teams, {rounds: stage.results, lineups: playoff.lineups[index]});
     });
   }
-  const player = roster?.players.find(entry => playerKey(entry.name) === key);
+  const player = [...(roster?.players ?? []), ...(roster?.reserves ?? [])].find(entry => playerKey(entry.name) === key);
   if (!player && !sets.some(Boolean)) {
     if (rostersLoaded && regular && playoff) status.textContent = 'Jogador não encontrado.';
     return;
@@ -60,7 +60,7 @@ function render() {
   profile.style.setProperty('--player-accent', roster?.color ?? '#d52b42');
   document.title = (player?.name ?? requestedName) + ' | WASF League';
   get('profile-name').textContent = player?.name ?? requestedName;
-  get('profile-team').textContent = roster?.name ?? '';
+  get('profile-team').textContent = (roster?.name ?? '') + (player?.role ? ' · ' + player.role : '');
   const portrait = get('profile-photo');
   portrait.hidden = !player?.photo;
   if (player?.photo) {

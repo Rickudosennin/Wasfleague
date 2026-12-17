@@ -120,6 +120,7 @@ export function freshTeam(id) {
     name: 'Equipe ' + String.fromCharCode(64 + id),
     color: '#d52b42',
     logo: '',
+    reserves: [],
     players: Array.from({length: 4}, (_, index) => ({
       name: 'Player ' + (index + 1), photo: '', x: 0, y: 0, scale: 100, captain: index === 1,
     })),
@@ -132,10 +133,14 @@ function readTeam(id, data) {
   const position = (value, min, max, fallback) =>
     Number.isFinite(value) && value >= min && value <= max ? value : fallback;
   const players = Array.isArray(data.players) ? data.players : [];
+  const reserves = (Array.isArray(data.reserves) ? data.reserves : []).slice(0, 6)
+    .map(value => ({name: name(value?.name, '').trim(), role: name(value?.role, '').trim().slice(0, 40) || 'Reserva'}))
+    .filter(value => value.name);
   return {
     name: name(data.name, defaults.name),
     color: /^#[0-9a-f]{6}$/i.test(data.color) ? data.color : defaults.color,
     logo: image(data.logo),
+    reserves,
     players: defaults.players.map((player, index) => {
       const value = players[index] ?? {};
       return {

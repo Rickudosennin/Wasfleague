@@ -1,4 +1,4 @@
-import {freshTeam, watchResults, watchAdmin, watchTeams, saveTeam} from './league-store.js';
+import {freshTeam, watchResults, watchAdmin, watchTeams, saveTeam} from './league-store.js?v=5';
 import {schedule, score, teams} from './league-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -18,7 +18,53 @@ try {
   legacy = JSON.parse(localStorage.getItem('wasf-rosters-v1'));
 } catch {}
 
-const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls||'';if(txt)n.textContent=txt;return n};function render(){let t=draft ?? data[current];$('tabs').replaceChildren(...data.map((v,i)=>{let b=el('button',i===current?'active':'',v.name);b.onclick=()=>selectTeam(i);return b}));let p=$('poster');p.style.setProperty('--accent',t.color);p.replaceChildren(el('div','poster-kicker','OFFICIAL ROSTER / SEASON 2027'));let f=el('div','poster-footer');if(t.logo){let img=el('img');img.src=t.logo;img.alt='Logo da equipe';f.append(img)}f.append(el('b','',t.name),el('small','','WASF LEAGUE'));p.append(f);p.append(teamStats(teams[current].id));let grid=el('div','players');let sorted=[...t.players];let cap=sorted.findIndex(x=>x.captain);if(cap>=0){let c=sorted.splice(cap,1)[0];sorted.splice(1,0,c)}for(let v of sorted){let card=el('div','player'+(v.captain?' captain':'')),visual=el('a','player-visual');visual.href='player.html?'+new URLSearchParams({team:teams[current].id,player:v.name});visual.setAttribute('aria-label','Perfil de '+v.name);if(v.photo){let img=el('img');img.src=v.photo;img.alt=v.name;img.style.setProperty('--x',v.x+'%');img.style.setProperty('--y',v.y+'%');img.style.setProperty('--scale',v.scale/100);visual.append(img)}else visual.append(el('div','placeholder','FOTO DO PLAYER'));let info=el('div','player-info');info.append(el('b','',v.name),el('small','',v.captain?'CAPITÃO':'JOGADOR'));card.append(visual,info);grid.append(card)}p.append(grid);}
+const el=(tag,cls,txt)=>{let n=document.createElement(tag);n.className=cls||'';if(txt)n.textContent=txt;return n};function render(){let t=draft ?? data[current];$('tabs').replaceChildren(...data.map((v,i)=>{let b=el('button',i===current?'active':'',v.name);b.onclick=()=>selectTeam(i);return b}));let p=$('poster');p.style.setProperty('--accent',t.color);p.replaceChildren(el('div','poster-kicker','OFFICIAL ROSTER / SEASON 2027'));let f=el('div','poster-footer');if(t.logo){let img=el('img');img.src=t.logo;img.alt='Logo da equipe';f.append(img)}f.append(el('b','',t.name),el('small','','WASF LEAGUE'));p.append(f);p.append(teamStats(teams[current].id));let grid=el('div','players');let sorted=[...t.players];let cap=sorted.findIndex(x=>x.captain);if(cap>=0){let c=sorted.splice(cap,1)[0];sorted.splice(1,0,c)}for(let v of sorted){let card=el('div','player'+(v.captain?' captain':'')),visual=el('a','player-visual');visual.href='player.html?'+new URLSearchParams({team:teams[current].id,player:v.name});visual.setAttribute('aria-label','Perfil de '+v.name);if(v.photo){let img=el('img');img.src=v.photo;img.alt=v.name;img.style.setProperty('--x',v.x+'%');img.style.setProperty('--y',v.y+'%');img.style.setProperty('--scale',v.scale/100);visual.append(img)}else visual.append(el('div','placeholder','FOTO DO PLAYER'));let info=el('div','player-info');info.append(el('b','',v.name),el('small','',v.captain?'CAPITÃO':'JOGADOR'));card.append(visual,info);grid.append(card)}p.append(grid);reserves(p,t);}
+
+const maxReserves = 6;
+function reserves(p, t) {
+  const list = (t.reserves ?? []).filter(r => r.name.trim());
+  if (!list.length) return;
+  const box = el('section', 'reserves');
+  box.append(el('h3', 'reserves-title', 'Reservas'));
+  const grid = el('div', 'reserves-grid');
+  for (const r of list) {
+    const card = el('a', 'reserve');
+    card.href = 'player.html?' + new URLSearchParams({team: teams[current].id, player: r.name});
+    card.setAttribute('aria-label', 'Perfil de ' + r.name);
+    card.append(el('b', '', r.name), el('small', '', r.role || 'Reserva'));
+    grid.append(card);
+  }
+  box.append(grid);
+  p.append(box);
+}
+
+function reserveEditor(t) {
+  t.reserves ??= [];
+  const box = el('div', 'reserve-editor');
+  box.append(el('b', '', 'Reservas (máx. ' + maxReserves + ')'));
+  t.reserves.forEach((r, i) => {
+    const row = el('article', 'reserve-row');
+    for (const [label, prop, max] of [['Nome', 'name', 80], ['Função', 'role', 40]]) {
+      const l = el('label', '', label + ' '), n = el('input');
+      n.type = 'text';
+      n.maxLength = max;
+      n.value = r[prop] ?? '';
+      n.oninput = e => { r[prop] = e.target.value; render(); };
+      l.append(n);
+      row.append(l);
+    }
+    const remove = el('button', '', 'Remover');
+    remove.onclick = () => { t.reserves.splice(i, 1); editor(); render(); };
+    row.append(remove);
+    box.append(row);
+  });
+  if (t.reserves.length < maxReserves) {
+    const add = el('button', '', 'Adicionar reserva');
+    add.onclick = () => { t.reserves.push({name: '', role: 'Reserva'}); editor(); render(); };
+    box.append(add);
+  }
+  return box;
+}
 
 const fixtures = schedule();
 let results;
@@ -82,7 +128,7 @@ async function photo(file) {
   }
 }
 
-function editor(){if (!draft) return;let t=draft;$('name').value=t.name;$('color').value=t.color;$('logo').value='';$('name').oninput=e=>{t.name=e.target.value;render()};$('color').oninput=e=>{t.color=e.target.value;render()};$('logo').onchange=async e=>{try{if(e.target.files[0]){t.logo=await loadPhoto(e.target.files[0]);render()}}catch{$('status').textContent='Falha ao carregar imagem'}};let g=el('div','edit-grid');t.players.forEach((v,i)=>{let a=el('article');a.append(el('b','','Jogador '+(i+1)));function field(label,type,value,fn,min,max){let l=el('label','',label+' '),n=el('input');n.type=type;if(type==='file')n.accept='image/*';else n.value=value;if(type==='text')n.maxLength=80;if(min!==undefined){n.min=min;n.max=max}n.oninput=fn;l.append(n);a.append(l)}field('Nick','text',v.name,e=>{v.name=e.target.value;render()});field('Foto','file','',async e=>{try{if(e.target.files[0]){v.photo=await loadPhoto(e.target.files[0]);render()}}catch{$('status').textContent='Falha ao carregar imagem'}});for(let [prop,label,min,max] of [['x','Horizontal',-40,40],['y','Vertical',-40,40],['scale','Tamanho',60,150]])field(label,'range',v[prop],e=>{v[prop]=Number(e.target.value);render()},min,max);let b=el('button','',v.captain?'Capitão atual':'Definir capitão');b.onclick=()=>{t.players.forEach(x=>x.captain=x===v);render();editor()};a.append(b);g.append(a)});$('editors').replaceChildren(g)}
+function editor(){if (!draft) return;let t=draft;$('name').value=t.name;$('color').value=t.color;$('logo').value='';$('name').oninput=e=>{t.name=e.target.value;render()};$('color').oninput=e=>{t.color=e.target.value;render()};$('logo').onchange=async e=>{try{if(e.target.files[0]){t.logo=await loadPhoto(e.target.files[0]);render()}}catch{$('status').textContent='Falha ao carregar imagem'}};let g=el('div','edit-grid');t.players.forEach((v,i)=>{let a=el('article');a.append(el('b','','Jogador '+(i+1)));function field(label,type,value,fn,min,max){let l=el('label','',label+' '),n=el('input');n.type=type;if(type==='file')n.accept='image/*';else n.value=value;if(type==='text')n.maxLength=80;if(min!==undefined){n.min=min;n.max=max}n.oninput=fn;l.append(n);a.append(l)}field('Nick','text',v.name,e=>{v.name=e.target.value;render()});field('Foto','file','',async e=>{try{if(e.target.files[0]){v.photo=await loadPhoto(e.target.files[0]);render()}}catch{$('status').textContent='Falha ao carregar imagem'}});for(let [prop,label,min,max] of [['x','Horizontal',-40,40],['y','Vertical',-40,40],['scale','Tamanho',60,150]])field(label,'range',v[prop],e=>{v[prop]=Number(e.target.value);render()},min,max);let b=el('button','',v.captain?'Capitão atual':'Definir capitão');b.onclick=()=>{t.players.forEach(x=>x.captain=x===v);render();editor()};a.append(b);g.append(a)});$('editors').replaceChildren(g,reserveEditor(t))}
 
 async function loadPhoto(file) {
   pendingImages++;

@@ -1,4 +1,4 @@
-import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-store.js?v=casters';
+import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-store.js?v=casters2';
 (() => {
   const get = id => document.getElementById(id);
   const count = get('caster-count');
