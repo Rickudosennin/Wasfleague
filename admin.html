@@ -20,8 +20,18 @@
   <section id="panel" hidden>
     <a href="teams.html">Editar elencos</a>
     <button id="logout">Sair</button>
-    <label>Visibilidade pública <select id="public-visibility" disabled><option value="blocked">Bloqueada</option><option value="open">Liberada</option></select></label>
-    <span id="visibility-status" role="status"></span>
+    <fieldset id="public-visibility" disabled><legend>Visibilidade pública</legend>
+      <label><input type="checkbox" value="index"> Gameday</label><br>
+      <label><input type="checkbox" value="teams"> Equipes</label><br>
+      <label><input type="checkbox" value="casters"> Casters</label><br>
+      <label><input type="checkbox" value="standings"> Classificação</label><br>
+      <label><input type="checkbox" value="schedule"> Calendário</label><br>
+      <label><input type="checkbox" value="playoffs"> Playoffs</label><br>
+      <label><input type="checkbox" value="player"> Perfil dos jogadores</label><br>
+      <label><input type="checkbox" value="rules" checked> Regulamento</label><br>
+      <button type="button" id="save-visibility">Salvar alterações</button>
+      <span id="visibility-status" role="status"></span>
+    </fieldset>
     <label>Partida <select id="match"></select></label>
     <h2 id="score"></h2>
     <p id="match-roles" hidden></p>
@@ -55,13 +65,14 @@
 <script type="module" src="js/admin.js?v=casters2"></script>
 <script type="module" src="js/admin-casters.js?v=2"></script>
 <script type="module">
-import {watchAdmin,watchPublicVisibility,savePublicVisibility} from './js/league-store.js';
-const select=document.querySelector('#public-visibility'),status=document.querySelector('#visibility-status');
-let admin=false,ready=false,current=false,busy=false;
-function refresh(){select.disabled=!admin||!ready||busy;}
-watchAdmin(value=>{admin=value;refresh();},()=>{admin=false;refresh();});
-watchPublicVisibility((value,confirmed)=>{if(!confirmed)return;current=value;ready=true;select.value=value?'open':'blocked';refresh();},()=>{ready=false;status.textContent='Falha ao consultar visibilidade.';refresh();});
-select.addEventListener('change',async()=>{busy=true;refresh();try{await savePublicVisibility(select.value==='open');status.textContent='Configuração salva.';}catch(e){select.value=current?'open':'blocked';status.textContent='Falha ao salvar: '+e.message;}finally{busy=false;refresh();}});
+import {watchAdmin,watchPublicPages,savePublicPages} from './js/league-store.js';
+const field=document.querySelector('#public-visibility'),status=document.querySelector('#visibility-status'),boxes=[...field.querySelectorAll('input')];
+let admin=false,ready=false,busy=false,dirty=false;
+function refresh(){field.disabled=!admin||!ready||busy;}
+watchAdmin(v=>{admin=v;refresh();},()=>{admin=false;refresh();});
+watchPublicPages((v,confirmed)=>{if(!confirmed)return;ready=true;if(!dirty)boxes.forEach(b=>b.checked=v[b.value]);refresh();},()=>{ready=false;status.textContent='Falha ao consultar visibilidade.';refresh();});
+field.addEventListener('change',()=>{dirty=true;});
+document.querySelector('#save-visibility').addEventListener('click',async()=>{busy=true;refresh();try{await savePublicPages(Object.fromEntries(boxes.map(b=>[b.value,b.checked])));dirty=false;status.textContent='Configuração salva.';}catch(e){status.textContent='Falha ao salvar: '+e.message;}finally{busy=false;refresh();}});
 </script>
 </body>
 </html>
