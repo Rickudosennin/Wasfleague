@@ -350,3 +350,6 @@ export function saveBroadcastCasters(value) {
   const casters = casterSettings(value);
   return editDocument('matches', 'obs', data => ({...data, casters}));
 }
+
+export function watchPublicVisibility(onChange,onError){return watchMatchDocument('public-visibility',data=>data?.open===true,onChange,onError);}
+export function savePublicVisibility(open){return editDocument('matches','public-visibility',()=>({open:open===true}));}
