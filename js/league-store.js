@@ -353,3 +353,8 @@ export function saveBroadcastCasters(value) {
 
 export function watchPublicVisibility(onChange,onError){return watchMatchDocument('public-visibility',data=>data?.open===true,onChange,onError);}
 export function savePublicVisibility(open){return editDocument('matches','public-visibility',()=>({open:open===true}));}
+
+const publicPageKeys=["index","teams","casters","standings","schedule","playoffs","player","rules"];
+function readPublicPages(data){return Object.fromEntries(publicPageKeys.map(k=>[k,typeof data?.pages?.[k]==='boolean'?data.pages[k]:k==='rules'||data?.open===true]));}
+export function watchPublicPages(onChange,onError){return watchMatchDocument('public-visibility',readPublicPages,onChange,onError);}
+export function savePublicPages(pages){return editDocument('matches','public-visibility',()=>({pages:readPublicPages({pages})}));}
