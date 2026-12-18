@@ -98,3 +98,9 @@
 .reserve-row label { margin: 0; }
 @media (max-width: 600px) { .reserves-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .reserve:hover, .reserve:focus-visible { background: #17181d; }
+
+/* Redes sociais dos players */
+.player-info .lk{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.player-info .lk a{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff33;color:#ddd}
+.player-info .lk a svg{width:16px;height:16px}
+.player-info .lk a:hover,.player-info .lk a:focus-visible{border-color:var(--accent);color:#fff;background:#17181d}
