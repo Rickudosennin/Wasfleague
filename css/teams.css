@@ -104,3 +104,7 @@
 .player-info .lk a{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff33;color:#ddd}
 .player-info .lk a svg{width:16px;height:16px}
 .player-info .lk a:hover,.player-info .lk a:focus-visible{border-color:var(--accent);color:#fff;background:#17181d}
+
+/* Editor: rótulo acima do campo */
+.edit-grid article label{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#c1bec5}
+.edit-grid article label input:not([type=range]){width:100%;box-sizing:border-box}
