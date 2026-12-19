@@ -36,10 +36,11 @@
     <h2 id="score"></h2>
     <p id="match-roles" hidden></p>
     <p>Use o mesmo <a href="overlay.html" target="_blank" rel="noopener"><strong>link permanente do placar no OBS</strong></a> para todos os confrontos. O placar segue a partida selecionada aqui.</p>
-    <p><a href="overlay.html?view=round" target="_blank" rel="noopener">Painel da rodada para OBS</a></p>
-    <p><a href="classificacao-obs.html" target="_blank" rel="noopener">Tabela de classificação para OBS</a></p>
-    <p><a href="confronto-obs.html" target="_blank" rel="noopener">Apresentação do confronto para OBS</a></p>
-    <p><a href="casters-obs.html" target="_blank" rel="noopener">Cena principal dos casters para OBS</a></p>
+    <p><a href="overlay.html?view=round" target="_blank" rel="noopener">Painel da rodada para OBS</a> <button type="button" class="obs-png" data-src="overlay.html?view=round" data-name="painel-da-rodada">Baixar PNG 1920×1080</button></p>
+    <p><a href="classificacao-obs.html" target="_blank" rel="noopener">Tabela de classificação para OBS</a> <button type="button" class="obs-png" data-src="classificacao-obs.html" data-name="classificacao">Baixar PNG 1920×1080</button></p>
+    <p><a href="confronto-obs.html" target="_blank" rel="noopener">Apresentação do confronto para OBS</a> <button type="button" class="obs-png" data-src="confronto-obs.html" data-name="confronto">Baixar PNG 1920×1080</button></p>
+    <p><a href="casters-obs.html" target="_blank" rel="noopener">Cena principal dos casters para OBS</a> <button type="button" class="obs-png" data-src="casters-obs.html" data-name="casters">Baixar PNG 1920×1080</button></p>
+    <p id="obs-png-status" role="status" hidden></p>
     <details id="caster-obs-settings">
       <summary>Configurar cena dos casters</summary>
       <p><label>Quantidade de casters <select id="caster-count"><option value="3">3</option><option value="2">2</option></select></label></p>
@@ -64,6 +65,7 @@
 </main>
 <script type="module" src="js/admin.js?v=casters2"></script>
 <script type="module" src="js/admin-casters.js?v=2"></script>
+<script src="js/admin-png.js?v=1" defer></script>
 <script type="module">
 import {watchAdmin,watchPublicPages,savePublicPages} from './js/league-store.js';
 const field=document.querySelector('#public-visibility'),status=document.querySelector('#visibility-status'),boxes=[...field.querySelectorAll('input')];
