@@ -7,6 +7,39 @@ const artIds=['jin','kaz','rei','kin','hwo','ali','lar','jun','lil','hei','cla',
 const characterArt=new Map(artIds.map((id,i)=>[dates[i],id]));
 const character = document.querySelector('.gd-feature-character');
 
+// Cor dominante da logo do time (usada no glow dos cards). Logos sao data URLs -> sem CORS.
+const logoColor = new Map(), logoPending = new Set();
+function pickColor(d) {
+  const buckets = Array.from({length: 12}, () => ({w: 0, r: 0, g: 0, b: 0}));
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    const mx = Math.max(r, g, b), dl = mx - Math.min(r, g, b);
+    if (mx < .35 || dl < .2) continue;
+    const h = mx === r ? ((g - b) / dl + 6) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
+    const k = buckets[Math.floor(h * 2) % 12], w = dl;
+    k.w += w; k.r += r * w; k.g += g * w; k.b += b * w;
+  }
+  const top = buckets.reduce((p, q) => q.w > p.w ? q : p);
+  if (!top.w) return null;
+  const c = [top.r, top.g, top.b].map(v => v / top.w), f = .85 / Math.max(...c);
+  return '#' + c.map(v => Math.round(Math.min(1, v * f) * 255).toString(16).padStart(2, '0')).join('');
+}
+function loadLogoColor(src) {
+  return new Promise(done => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 48;
+        const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, 48, 48);
+        done(pickColor(x.getImageData(0, 0, 48, 48).data));
+      } catch { done(null); }
+    };
+    im.onerror = () => done(null);
+    im.src = src;
+  });
+}
+
 function renderCharacter(date) {
   const id = characterArt.get(date);
   if (id && character) {
@@ -32,9 +65,13 @@ if(next){
  facts.replaceChildren(...[['RODADA',String(round).padStart(2,'0')+' / '+dates.length],['DATA',next.date+'/2027'],['HORÁRIO','20H BRT'],['TURNO',next.leg===1?'TURNO':'RETURNO'],['FOLGA',tname(rest).toUpperCase()]].map(([k,v])=>{const d=el('div');d.append(el('em','',k),el('b','',v));return d}));
 }else{document.querySelector('#gd-date').textContent='Temporada regular encerrada';facts.replaceChildren()}
 function side(id,role){
- const t=rosters[id]?.team||{},w=el('div','team '+role.toLowerCase());w.style.setProperty('--t',t.color||'#a51d2c');
+ const t=rosters[id]?.team||{},w=el('div','team '+role.toLowerCase());
+ const logo=t.logo||(/^free agents?$/i.test(t.name||'')?'assets/free-agent-logo.png':'');
+ const manual=t.color&&t.color.toLowerCase()!=='#d52b42'?t.color:'';
+ w.style.setProperty('--t',manual||logoColor.get(logo)||t.color||'#a51d2c');
+ if(logo&&!manual&&!logoColor.has(logo)&&!logoPending.has(logo)){logoPending.add(logo);loadLogoColor(logo).then(c=>{logoColor.set(logo,c);render()})}
  const th=el('div','th'),lg=el('span','lg');
- if(t.logo){const im=el('img');im.src=t.logo;im.alt='';lg.classList.add('has-logo');lg.append(im)}else lg.textContent=letter(id);
+ if(logo){const im=el('img');im.src=logo;im.alt='';lg.classList.add('has-logo');lg.append(im)}else lg.textContent=letter(id);
  const row = ranking.get(id);
  const form = role+' · '+row.wins+'V '+(row.played-row.wins)+'D · '+row.points+' pts';
  const info=el('div');info.append(el('h3','',t.name||'Equipe '+letter(id)),el('p','',form));th.append(lg,info);

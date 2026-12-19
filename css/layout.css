@@ -202,3 +202,24 @@ html #sync:empty { display: none; }
   .ranking-criteria { grid-template-columns: minmax(0, 1fr); }
   html .playoff-round .playoff-pair { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Gameday: destaque dos confrontos (glow com a cor do time) */
+html #gd-matches .m{border-color:var(--red);box-shadow:0 0 0 1px rgba(220,38,38,.35),0 12px 34px rgba(220,38,38,.16);margin-bottom:10px}
+html #gd-matches .m>header{background:linear-gradient(90deg,#dc2626 0%,#8f1620 62%,#2a1418 100%);border-bottom:0;color:#fff;font-size:20px}
+html #gd-matches .m>header span{color:#ffd6d9}
+html #gd-matches .team{background:radial-gradient(ellipse 90% 70% at 50% 100%,color-mix(in srgb,var(--t) 22%,transparent),transparent)}
+html #gd-matches .ph{box-shadow:0 0 0 1px color-mix(in srgb,var(--t) 70%,transparent),0 0 22px color-mix(in srgb,var(--t) 55%,transparent),inset 0 -26px 28px -18px color-mix(in srgb,var(--t) 60%,transparent)}
+html #gd-matches li.cap .ph{box-shadow:0 0 0 1px var(--t),0 0 28px color-mix(in srgb,var(--t) 75%,transparent),inset 0 -26px 28px -18px color-mix(in srgb,var(--t) 60%,transparent)}
+html #gd-matches .sc{position:relative;background:#0b0c0f;overflow:hidden}
+html #gd-matches .sc::before,html #gd-matches .sc::after{content:"";position:absolute;top:50%;height:2px;width:calc(50% - 46px);background:linear-gradient(90deg,transparent,var(--red))}
+html #gd-matches .sc::before{left:0}
+html #gd-matches .sc::after{right:0;transform:scaleX(-1)}
+html #gd-matches .sc b{font:600 44px/1 var(--d);color:var(--red2);text-shadow:0 0 18px rgba(239,68,68,.6);letter-spacing:.06em}
+@media(min-width:901px){
+ html #gd-matches .sc::before,html #gd-matches .sc::after{top:auto;height:calc(50% - 30px);width:2px;left:50%;background:linear-gradient(180deg,transparent,var(--red))}
+ html #gd-matches .sc::before{top:0;transform:none}
+ html #gd-matches .sc::after{bottom:0;transform:scaleY(-1)}
+}
+@media(max-width:900px){
+ html #gd-matches .sc{padding:10px;border-top:1px solid var(--red);border-bottom:1px solid var(--red)}
+}
