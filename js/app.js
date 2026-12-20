@@ -24,9 +24,9 @@ function calBadge(id) {
 function calGame(m) {
   const s = state(m), played = results[m.id]?.length;
   const side = i => s.winner === null ? '' : s.winner === i ? ' win' : ' los';
-  return '<div class="cal-gm"><div class="cal-tm' + side(0) + '">' + calBadge(m.home) + '<span>' + name(m.home) + '</span></div>'
+  return '<div class="cal-gm"><div class="cal-tm' + side(0) + '">' + calBadge(m.home) + '<div><em class="cal-lb h">HOME</em><span>' + name(m.home) + '</span></div></div>'
     + (played ? '<span class="cal-sc">' + s.points.join(' : ') + '</span>' : '<span class="cal-vs">VS</span>')
-    + '<div class="cal-tm aw' + side(1) + '"><span>' + name(m.away) + '</span>' + calBadge(m.away) + '</div></div>';
+    + '<div class="cal-tm aw' + side(1) + '"><div><em class="cal-lb a">AWAY</em><span>' + name(m.away) + '</span></div>' + calBadge(m.away) + '</div></div>';
 }
 function renderCalendar() {
   const mount = document.querySelector('#matches');
