@@ -1,8 +1,9 @@
-import {watchTeams, watchPlayerResults, watchPlayoffPlayerResults} from './league-store.js?v=4';
+import {watchTeams, watchPlayerResults, watchPlayoffPlayerResults} from './league-store.js?v=7';
 import {schedule} from './league-engine.js';
 import {playoffBracket} from './playoff-engine.js';
 import {playerKey} from './player-results.js';
 import {characters, characterImages} from './tekken-characters.js?v=2';
+import {fetchRank} from './ewgf-rank.js';
 
 const get = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -20,6 +21,28 @@ let rostersLoaded = false;
 let regular;
 let playoff;
 let resultsError = false;
+let rankId = '';
+
+function showRank(id) {
+  if (id === rankId) return;
+  rankId = id;
+  const box = get('profile-rank');
+  box.hidden = true;
+  box.replaceChildren();
+  box.parentElement.classList.remove('has-rank');
+  if (!id) return;
+  fetchRank(id).then(rank => {
+    if (rankId !== id || !rank?.rankAsset) return;
+    const image = document.createElement('img');
+    image.src = 'assets/ranks/T_UI_CMN_RNK_L_' + rank.rankAsset + '.webp';
+    image.alt = 'Rank EWGF: ' + rank.rankName;
+    const label = document.createElement('b');
+    label.textContent = rank.rankName;
+    box.replaceChildren(image, label);
+    box.hidden = false;
+    box.parentElement.classList.add('has-rank');
+  }).catch(() => {});
+}
 
 function render() {
   const sets = [0, 0];
@@ -60,6 +83,7 @@ function render() {
   profile.style.setProperty('--player-accent', roster?.color ?? '#d52b42');
   document.title = (player?.name ?? requestedName) + ' | WASF League';
   get('profile-name').textContent = player?.name ?? requestedName;
+  showRank(player?.tekkenId ?? '');
   get('profile-team').textContent = (roster?.name ?? '') + (player?.role ? ' · ' + player.role : '');
   const portrait = get('profile-photo');
   portrait.hidden = !player?.photo;

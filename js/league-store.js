@@ -122,7 +122,7 @@ export function freshTeam(id) {
     logo: '',
     reserves: [],
     players: Array.from({length: 4}, (_, index) => ({
-      name: 'Player ' + (index + 1), photo: '', x: 0, y: 0, scale: 100, captain: index === 1,
+      name: 'Player ' + (index + 1), photo: '', tekkenId: '', x: 0, y: 0, scale: 100, captain: index === 1,
       links: Object.fromEntries(casterNetworks.map(key => [key, ''])),
     })),
   };
@@ -146,6 +146,7 @@ function readTeam(id, data) {
       const value = players[index] ?? {};
       return {
         name: name(value.name, player.name), photo: image(value.photo),
+        tekkenId: typeof value.tekkenId === 'string' && /^[A-Za-z0-9]{1,20}$/.test(value.tekkenId.trim()) ? value.tekkenId.trim() : '',
         x: position(value.x, -40, 40, 0), y: position(value.y, -40, 40, 0),
         scale: position(value.scale, 60, 150, 100),
         captain: typeof value.captain === 'boolean' ? value.captain : player.captain,
