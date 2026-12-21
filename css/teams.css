@@ -108,3 +108,11 @@
 /* Editor: rótulo acima do campo */
 .edit-grid article label{display:grid;gap:4px;margin:8px 0;font-size:13px;color:#c1bec5}
 .edit-grid article label input:not([type=range]){width:100%;box-sizing:border-box}
+
+/* Redes sociais da equipe */
+.roster-poster .poster-footer{flex-wrap:wrap}
+.team-lk{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.team-lk a{display:grid;place-items:center;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--accent) 60%,#fff3);color:#fff;background:#09090b}
+.team-lk a svg{width:20px;height:20px}
+.team-lk a:hover,.team-lk a:focus-visible{border-color:var(--accent);background:#17181d}
+@media(min-width:700px){.team-lk{width:auto;margin-left:auto}.roster-poster .poster-footer{justify-content:flex-start}}

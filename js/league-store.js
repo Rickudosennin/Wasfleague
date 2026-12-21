@@ -120,6 +120,7 @@ export function freshTeam(id) {
     name: 'Equipe ' + String.fromCharCode(64 + id),
     color: '#d52b42',
     logo: '',
+    links: Object.fromEntries(casterNetworks.map(key => [key, ''])),
     reserves: [],
     players: Array.from({length: 4}, (_, index) => ({
       name: 'Player ' + (index + 1), photo: '', tekkenId: '', x: 0, y: 0, scale: 100, captain: index === 1,
@@ -141,6 +142,7 @@ function readTeam(id, data) {
     name: name(data.name, defaults.name),
     color: /^#[0-9a-f]{6}$/i.test(data.color) ? data.color : defaults.color,
     logo: image(data.logo),
+    links: Object.fromEntries(casterNetworks.map(key => [key, readLink(data.links?.[key])])),
     reserves,
     players: defaults.players.map((player, index) => {
       const value = players[index] ?? {};
