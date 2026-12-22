@@ -123,7 +123,7 @@ export function freshTeam(id) {
     links: Object.fromEntries(casterNetworks.map(key => [key, ''])),
     reserves: [],
     players: Array.from({length: 4}, (_, index) => ({
-      name: 'Player ' + (index + 1), photo: '', tekkenId: '', x: 0, y: 0, scale: 100, captain: index === 1,
+      name: 'Player ' + (index + 1), photo: '', tekkenId: '', x: 0, y: 0, scale: 100, captain: index === 1, viceCaptain: false,
       links: Object.fromEntries(casterNetworks.map(key => [key, ''])),
     })),
   };
@@ -152,6 +152,7 @@ function readTeam(id, data) {
         x: position(value.x, -40, 40, 0), y: position(value.y, -40, 40, 0),
         scale: position(value.scale, 60, 150, 100),
         captain: typeof value.captain === 'boolean' ? value.captain : player.captain,
+        viceCaptain: value.viceCaptain === true && !(typeof value.captain === 'boolean' ? value.captain : player.captain),
         links: Object.fromEntries(casterNetworks.map(key => [key, readLink(value.links?.[key])])),
       };
     }),
