@@ -215,8 +215,12 @@ html #gd-matches .sc::before,html #gd-matches .sc::after{content:"";position:abs
 html #gd-matches .sc::before{left:0}
 html #gd-matches .sc::after{right:0;transform:scaleX(-1)}
 html #gd-matches .sc b{font:600 44px/1 var(--d);color:var(--red2);text-shadow:0 0 18px rgba(239,68,68,.6);letter-spacing:.06em;white-space:nowrap}
+html #gd-matches .sc b.pts{display:grid;grid-template-columns:1fr auto 1fr;column-gap:.25em;width:100%;padding:0 8px}
+html #gd-matches .sc b.pts span:first-child{text-align:right}
+html #gd-matches .sc b.pts span:last-child{text-align:left}
+html #gd-matches .sc b.pts i{font-style:normal;letter-spacing:0}
 @media(min-width:901px){
- html #gd-matches .sc::before,html #gd-matches .sc::after{top:auto;height:calc(50% - 30px);width:2px;left:50%;background:linear-gradient(180deg,transparent,var(--red))}
+ html #gd-matches .sc::before,html #gd-matches .sc::after{top:auto;height:calc(50% - 30px);width:2px;left:calc(50% - 1px);background:linear-gradient(180deg,transparent,var(--red))}
  html #gd-matches .sc::before{top:0;transform:none}
  html #gd-matches .sc::after{bottom:0;transform:scaleY(-1)}
 }

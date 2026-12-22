@@ -83,7 +83,7 @@ function side(id,role){
  w.append(th,ul);return w}
 if(next)matches.filter(x=>x.date===next.date).forEach((m,i)=>{
  const card=el('article','m'),h=el('header');h.append(el('b','','JOGO '+(i+1)),el('span','',m.date+' · 20H BRT'));
- const mb=el('div','mb'),sc=el('div','sc');sc.append(el('b','',results[m.id]?.length?score(results[m.id]).points.join(' : '):'VS'));
+ const mb=el('div','mb'),sc=el('div','sc');const b=el('b','',results[m.id]?.length?'':'VS');if(results[m.id]?.length){const [h,a]=score(results[m.id]).points;b.className='pts';b.append(el('span','',h),el('i','',':'),el('span','',a))}sc.append(b);
  mb.append(side(m.home,'HOME'),sc,side(m.away,'AWAY'));card.append(h,mb);root.append(card)});
 }
 render();
