@@ -8,7 +8,7 @@
 :root { color-scheme: dark; font-family: Arial, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #090a11; color: #fff; }
-main { width: min(100vw, 177.7778vh, 1920px); margin: auto; aspect-ratio: 16 / 9; container-type: inline-size; }
+main { width: min(100vw, 177.7778vh, 1920px); margin: auto; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; }
 .stage {
   height: 100%; display: grid; grid-template-rows: auto 1fr; padding: 4.7cqw 4cqw 6cqw;
   background:
@@ -21,7 +21,7 @@ header img { width: 5cqw; }
 header p, h1, figure { margin: 0; }
 header p { color: #ffb0bf; font-size: .9cqw; font-weight: 800; letter-spacing: .16em; }
 h1 { font: 900 4cqw/1 Impact, 'Arial Narrow', sans-serif; letter-spacing: .035em; }
-.casters { align-self: center; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 1.65cqw; }
+.casters { align-self: center; display: grid; grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr)); gap: 1.65cqw; }
 figure { min-width: 0; border: .12cqw solid #c5a9b8; box-shadow: 0 .5cqw 1.8cqw #0006; }
 .camera { aspect-ratio: 16 / 9; background: #10121b; }
 figcaption { display: flex; align-items: center; justify-content: space-between; gap: .8cqw; min-height: 3.7cqw; padding: .48cqw .95cqw; border-left: .35cqw solid #e54568; background: linear-gradient(115deg,#341a2a,#1a243b); }
@@ -29,7 +29,7 @@ figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap
 .name { font-size: 1.65cqw; font-weight: 800; }
 .handle { font-size: 1.15cqw; color: #ffc2d0; }
 [hidden] { display: none !important; }
-.stage { grid-template-rows: auto 1fr auto; padding: 3.5cqw 4cqw 3.1cqw; }
+.stage { grid-template-rows: auto minmax(0, 1fr) auto; padding: 3.5cqw 4cqw 3.1cqw; }
 header { position: relative; }
 .partner { position: absolute; right: 0; display: grid; justify-items: end; gap: .35cqw; }
 .partner img { width: 7.2cqw; }
@@ -43,35 +43,7 @@ header { position: relative; }
 .pixgg a { display: grid; gap: .45cqw; color: #fff; text-decoration: none; }
 .pixgg strong { font-size: 1.12cqw; }
 .pixgg span { color: #d5dcf5; font-size: .91cqw; }
-.casters:has(figure:nth-child(3):not([hidden])) {
-  grid-template-columns: repeat(4, 16cqw);
-  justify-content: center;
-  gap: .8cqw 1cqw;
-}
-.casters:has(figure:nth-child(3):not([hidden])) figure { grid-column: span 2; }
-.casters:has(figure:nth-child(3):not([hidden])) figure:first-child { grid-column: 2 / span 2; }
-.casters:has(figure:nth-child(3):not([hidden])) figure:nth-child(2) { grid-column: 1 / span 2; }
-.casters:has(figure:nth-child(3):not([hidden])) figure:nth-child(3) { grid-column: 3 / span 2; }
-.casters:has(figure:nth-child(3):not([hidden])) figcaption { min-height: 2.75cqw; padding-block: .3cqw; }
-.casters:has(figure:nth-child(3):not([hidden])) .name { font-size: 1.45cqw; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) {
-  position: relative;
-  padding-block: 1.4cqw;
-}
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) header img { width: 4.1cqw; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) h1 { font-size: 3.4cqw; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .partner img { width: 7.2cqw; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .scene-footer { display: block; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .next-match { padding-block: .45cqw; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .next-match strong { margin-top: .15cqw; }
-.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .pixgg {
-  position: absolute;
-  top: 12cqw;
-  right: 4cqw;
-  grid-template-columns: auto;
-  justify-items: center;
-  text-align: center;
-}
+.casters:has(figure:nth-child(3):not([hidden])) { --count: 3; }
 </style>
 </head>
 <body>
@@ -82,7 +54,7 @@ header { position: relative; }
       <div><p>Tekken 8 � Temporada 2027</p><h1>WASF League</h1></div>
     <div class="partner"><p>Parceiro oficial</p><img src="assets/exitlag-white.png" alt="ExitLag"></div>
     </header>
-    <section class="casters" aria-label="Casters" style="--count: 2">
+    <section class="casters" aria-label="Casters">
       <figure><div class="camera"></div><figcaption><span class="name" id="caster1">Caster 1</span><span class="handle" id="perfil1"></span></figcaption></figure>
       <figure><div class="camera"></div><figcaption><span class="name" id="caster2">Caster 2</span><span class="handle" id="perfil2"></span></figcaption></figure>
       <figure><div class="camera"></div><figcaption><span class="name" id="caster3">Caster 3</span><span class="handle" id="perfil3"></span></figcaption></figure>
