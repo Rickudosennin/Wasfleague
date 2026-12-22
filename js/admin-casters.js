@@ -10,9 +10,17 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
   let ready = false;
   let dirty = false;
   let saving = false;
-  const url = new URL('casters-obs.html', location.href).href;
-  output.value = url;
-  get('preview-caster-obs').href = url;
+  const layout = get('caster-layout');
+  const profiles = [1, 2, 3].map(index => get('caster-social-' + index));
+  function syncLayoutURL() {
+    const page = layout.value === 'studio' ? 'casters-pixgg-obs.html' : 'casters-obs.html';
+    const url = new URL(page, location.href).href;
+    output.value = url;
+    get('preview-caster-obs').href = url;
+  }
+  layout.addEventListener('change', syncLayoutURL);
+  profiles.forEach(input => input.addEventListener('input', syncLayoutURL));
+  syncLayoutURL();
 
   function syncControls() {
     const two = count.value === '2';

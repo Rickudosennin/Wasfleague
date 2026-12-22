@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cena de casters | WASF League</title>
+<style>
+:root { color-scheme: dark; font-family: Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #090a11; color: #fff; }
+main { width: min(100vw, 177.7778vh, 1920px); margin: auto; aspect-ratio: 16 / 9; container-type: inline-size; }
+.stage {
+  height: 100%; display: grid; grid-template-rows: auto 1fr; padding: 4.7cqw 4cqw 6cqw;
+  background:
+    repeating-linear-gradient(128deg, transparent 0 12cqw, #ffffff10 12cqw 12.08cqw, transparent 12.08cqw 19cqw),
+    radial-gradient(ellipse at 90% 88%, #1f3769, transparent 53%),
+    radial-gradient(ellipse at 11% 5%, #71233c, transparent 52%), #0d0d18;
+}
+header { display: flex; align-items: center; justify-content: center; gap: 1cqw; text-transform: uppercase; }
+header img { width: 5cqw; }
+header p, h1, figure { margin: 0; }
+header p { color: #ffb0bf; font-size: .9cqw; font-weight: 800; letter-spacing: .16em; }
+h1 { font: 900 4cqw/1 Impact, 'Arial Narrow', sans-serif; letter-spacing: .035em; }
+.casters { align-self: center; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 1.65cqw; }
+figure { min-width: 0; border: .12cqw solid #c5a9b8; box-shadow: 0 .5cqw 1.8cqw #0006; }
+.camera { aspect-ratio: 16 / 9; background: #10121b; }
+figcaption { display: flex; align-items: center; justify-content: space-between; gap: .8cqw; min-height: 3.7cqw; padding: .48cqw .95cqw; border-left: .35cqw solid #e54568; background: linear-gradient(115deg,#341a2a,#1a243b); }
+figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { font-size: 1.65cqw; font-weight: 800; }
+.handle { font-size: 1.15cqw; color: #ffc2d0; }
+[hidden] { display: none !important; }
+.stage { grid-template-rows: auto 1fr auto; padding: 3.5cqw 4cqw 3.1cqw; }
+header { position: relative; }
+.partner { position: absolute; right: 0; display: grid; justify-items: end; gap: .35cqw; }
+.partner img { width: 7.2cqw; }
+.scene-footer { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1.65cqw; align-items: end; }
+.next-match { min-width: 0; padding: .9cqw 1.2cqw; border-left: .35cqw solid #e54568; background: #10121bee; }
+.next-match p, .pixgg p { margin: 0; }
+.next-match p { color: #ffb0bf; font-size: 1.05cqw; font-weight: 800; text-transform: uppercase; }
+.next-match strong { display: block; margin-top: .25cqw; font-size: 1.7cqw; text-transform: uppercase; }
+.pixgg { display: grid; grid-template-columns: auto auto; align-items: center; gap: .85cqw; padding: .55cqw .7cqw; background: #14172af5; border: .08cqw solid #515b7c; }
+.pixgg img { display: block; width: 9.375cqw; height: 9.375cqw; background: #fff; }
+.pixgg a { display: grid; gap: .45cqw; color: #fff; text-decoration: none; }
+.pixgg strong { font-size: 1.12cqw; }
+.pixgg span { color: #d5dcf5; font-size: .91cqw; }
+.casters:has(figure:nth-child(3):not([hidden])) {
+  grid-template-columns: repeat(4, 16cqw);
+  justify-content: center;
+  gap: .8cqw 1cqw;
+}
+.casters:has(figure:nth-child(3):not([hidden])) figure { grid-column: span 2; }
+.casters:has(figure:nth-child(3):not([hidden])) figure:first-child { grid-column: 2 / span 2; }
+.casters:has(figure:nth-child(3):not([hidden])) figure:nth-child(2) { grid-column: 1 / span 2; }
+.casters:has(figure:nth-child(3):not([hidden])) figure:nth-child(3) { grid-column: 3 / span 2; }
+.casters:has(figure:nth-child(3):not([hidden])) figcaption { min-height: 2.75cqw; padding-block: .3cqw; }
+.casters:has(figure:nth-child(3):not([hidden])) .name { font-size: 1.45cqw; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) {
+  position: relative;
+  padding-block: 1.4cqw;
+}
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) header img { width: 4.1cqw; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) h1 { font-size: 3.4cqw; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .partner img { width: 7.2cqw; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .scene-footer { display: block; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .next-match { padding-block: .45cqw; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .next-match strong { margin-top: .15cqw; }
+.stage:has(.casters:has(figure:nth-child(3):not([hidden]))) .pixgg {
+  position: absolute;
+  top: 12cqw;
+  right: 4cqw;
+  grid-template-columns: auto;
+  justify-items: center;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+    <header>
+      <img src="assets/wasf-logo.svg" alt="">
+      <div><p>Tekken 8 � Temporada 2027</p><h1>WASF League</h1></div>
+    <div class="partner"><p>Parceiro oficial</p><img src="assets/exitlag-white.png" alt="ExitLag"></div>
+    </header>
+    <section class="casters" aria-label="Casters" style="--count: 2">
+      <figure><div class="camera"></div><figcaption><span class="name" id="caster1">Caster 1</span><span class="handle" id="perfil1"></span></figcaption></figure>
+      <figure><div class="camera"></div><figcaption><span class="name" id="caster2">Caster 2</span><span class="handle" id="perfil2"></span></figcaption></figure>
+      <figure><div class="camera"></div><figcaption><span class="name" id="caster3">Caster 3</span><span class="handle" id="perfil3"></span></figcaption></figure>
+    </section>
+    <footer class="scene-footer">
+      <div class="next-match"><p id="titulo">Próximo confronto</p><strong id="info">Carregando equipes…</strong></div>
+      <div class="pixgg">
+        <img width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&amp;qzone=4&amp;data=https%3A%2F%2Fpixgg.com%2Frickudosennin" alt="QR Code PixGG">
+        <a href="https://pixgg.com/rickudosennin"><strong>Apoie e envie sua mensagem</strong><span>pixgg.com/rickudosennin</span></a>
+      </div>
+    </footer>
+  </div>
+</main>
+<script type="module" src="js/obs-casters.js?v=5"></script>
+<script>
+const profiles = new URLSearchParams(location.search);
+for (const index of [1, 2, 3]) {
+  const profile = profiles.get('perfil' + index)?.trim().replace(/^@+/, '').slice(0, 40);
+  if (profile) document.getElementById('perfil' + index).textContent = '@' + profile;
+}
+</script>
+</body>
+</html>

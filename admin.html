@@ -43,6 +43,8 @@
     <p id="obs-png-status" role="status" hidden></p>
     <details id="caster-obs-settings">
       <summary>Configurar cena dos casters</summary>
+      <p><label>Layout para o OBS <select id="caster-layout"><option value="classic">Cena principal</option><option value="studio">Somente casters · PixGG</option></select></label></p>
+      <p id="caster-social-fields" hidden><label>@ do caster 1 <input id="caster-social-1" maxlength="40" placeholder="@perfil"></label> <label>@ do caster 2 <input id="caster-social-2" maxlength="40" placeholder="@perfil"></label> <label>@ do caster 3 <input id="caster-social-3" maxlength="40" placeholder="@perfil"></label></p>
       <p><label>Quantidade de casters <select id="caster-count"><option value="3">3</option><option value="2">2</option></select></label></p>
       <p><label>Caster 1 <input id="caster-name-1" type="text" maxlength="60" autocomplete="off"></label></p>
       <p><label>Caster 2 <input id="caster-name-2" type="text" maxlength="60" autocomplete="off"></label></p>
@@ -64,7 +66,7 @@
   <p id="status" role="status"></p>
 </main>
 <script type="module" src="js/admin.js?v=casters2"></script>
-<script type="module" src="js/admin-casters.js?v=2"></script>
+<script type="module" src="js/admin-casters.js?v=3"></script>
 <script src="js/admin-png.js?v=1" defer></script>
 <script type="module">
 import {watchAdmin,watchPublicPages,savePublicPages} from './js/league-store.js';
