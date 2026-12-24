@@ -79,28 +79,57 @@ for (const index of [1, 2, 3]) {
 </script>
 <script type="module">
 import {cameraView} from './js/obs-camera-view.js?v=1';
+import {openCameras} from './js/obs-camera-private.js?v=1';
+import {watchBroadcastCasters} from './js/league-store.js?v=casters3';
 
-const links = new URLSearchParams(location.hash.slice(1));
-document.querySelectorAll('.casters figure').forEach((figure, index) => {
-  const url = cameraView(links.get('camera' + (index + 1)) ?? '');
-  if (!url) return;
+const fragment = new URLSearchParams(location.hash.slice(1));
+const secret = fragment.get('access');
+const figures = [...document.querySelectorAll('.casters figure')];
+let links = figures.map((_, index) => fragment.get('camera' + (index + 1)) ?? '');
+let revision = 0;
+
+function syncCamera(figure, index) {
   const camera = figure.querySelector('.camera');
-  function syncCamera() {
-    if (figure.hidden) {
-      camera.replaceChildren();
-      return;
-    }
-    if (camera.firstElementChild) return;
-    const frame = document.createElement('iframe');
-    frame.title = 'Câmera do caster ' + (index + 1);
-    frame.allow = 'autoplay; fullscreen';
-    frame.referrerPolicy = 'no-referrer';
-    frame.src = url.href;
-    camera.append(frame);
+  const url = figure.hidden ? null : cameraView(links[index] ?? '');
+  if (!url) {
+    camera.replaceChildren();
+    return;
   }
-  new MutationObserver(syncCamera).observe(figure, {attributes: true, attributeFilter: ['hidden']});
-  syncCamera();
+  if (camera.firstElementChild?.src === url.href) return;
+  const frame = document.createElement('iframe');
+  frame.title = 'Câmera do caster ' + (index + 1);
+  frame.allow = 'autoplay; fullscreen';
+  frame.referrerPolicy = 'no-referrer';
+  frame.src = url.href;
+  camera.replaceChildren(frame);
+}
+
+figures.forEach((figure, index) => {
+  new MutationObserver(() => syncCamera(figure, index))
+    .observe(figure, {attributes: true, attributeFilter: ['hidden']});
+  syncCamera(figure, index);
 });
+
+watchBroadcastCasters(async (settings, ready) => {
+  if (!ready || !settings) return;
+  const request = ++revision;
+  settings.profiles.forEach((profile, index) => {
+    const label = document.getElementById('perfil' + (index + 1));
+    if (profile) label.textContent = '@' + profile;
+    else if (!new URLSearchParams(location.search).has('perfil' + (index + 1))) label.textContent = '';
+  });
+  if (!secret) return;
+  try {
+    const next = settings.cameraPayload ? await openCameras(settings.cameraPayload, secret) : [];
+    if (request !== revision) return;
+    links = next;
+    figures.forEach(syncCamera);
+  } catch {
+    if (request !== revision) return;
+    links = [];
+    figures.forEach(syncCamera);
+  }
+}, () => {});
 </script>
 </body>
 </html>

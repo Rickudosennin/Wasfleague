@@ -1,5 +1,6 @@
+import {makeCameraKey, sealCameras, openCameras} from './obs-camera-private.js?v=1';
 import {cameraView} from './obs-camera-view.js?v=1';
-import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-store.js?v=casters2';
+import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-store.js?v=casters3';
 (() => {
   const get = id => document.getElementById(id);
   const count = get('caster-count');
@@ -14,10 +15,16 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
   const layout = get('caster-layout');
   const profiles = [1, 2, 3].map(index => get('caster-social-' + index));
   const cameras = [1, 2, 3].map(index => get('caster-camera-' + index));
+  const keyName = 'wasf-obs-camera-key';
+  let secret = localStorage.getItem(keyName) || '';
+  let cameraPayload = '';
+  let cameraDirty = false;
+  let loadSequence = 0;
   function syncLayoutURL() {
     const studio = layout.value === 'studio';
     const url = new URL(studio ? 'casters-pixgg-obs.html' : 'casters-obs.html', location.href);
     const links = new URLSearchParams();
+    if (studio && secret) links.set('access', secret);
     get('caster-camera-fields').hidden = !studio;
     get('caster-social-fields').hidden = !studio;
     let invalid = false;
@@ -28,9 +35,7 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
       const error = active && input.value.trim() && !view ? 'Use um link VIEW do VDO.Ninja.' : '';
       input.setCustomValidity(error);
       if (error) invalid = true;
-      if (view) links.set('camera' + (index + 1), view.href);
-      const profile = profiles[index].value.trim().replace(/^@+/, '');
-      if (active && profile) url.searchParams.set('perfil' + (index + 1), profile);
+      if (view && view.href.length > 2000) invalid = true;
     }
     if (links.size) url.hash = links.toString();
     output.value = invalid ? '' : url.href;
@@ -40,24 +45,26 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
     return invalid;
   }
   layout.addEventListener('change', syncLayoutURL);
-  profiles.forEach(input => input.addEventListener('input', syncLayoutURL));
+  profiles.forEach(input => input.addEventListener('input', changed));
   cameras.forEach(input => input.addEventListener('input', () => {
-    status.textContent = syncLayoutURL() ? 'Confira o link VIEW da câmera.' : '';
+    cameraDirty = true;
+    changed();
   }));
   syncLayoutURL();
 
   function syncControls() {
-    syncLayoutURL();
+    const invalid = syncLayoutURL();
     const two = count.value === '2';
     get('caster-third-field').hidden = two;
     count.disabled = !authorized || !ready || saving;
     names.forEach((input, index) => { input.disabled = count.disabled || (two && index === 2); });
-    publish.disabled = count.disabled || !dirty;
+    [...profiles, ...cameras].forEach(input => { input.disabled = count.disabled; });
+    publish.disabled = count.disabled || !dirty || invalid;
   }
 
   function changed() {
     dirty = true;
-    status.textContent = 'Alterações ainda não publicadas.';
+    status.textContent = syncLayoutURL() ? 'Confira os links VIEW das câmeras.' : 'Alterações ainda não publicadas.';
     syncControls();
   }
 
@@ -70,12 +77,27 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
     authorized = false;
     syncControls();
   });
-  watchBroadcastCasters((settings, connected) => {
+  watchBroadcastCasters(async (settings, connected) => {
     if (!connected) return;
+    const sequence = ++loadSequence;
     ready = true;
     if (!dirty && settings) {
       count.value = String(settings.count);
       names.forEach((input, index) => { input.value = settings.names[index]; });
+      profiles.forEach((input, index) => { input.value = settings.profiles[index]; });
+      cameraPayload = settings.cameraPayload;
+      if (secret && cameraPayload) {
+        try {
+          const links = await openCameras(cameraPayload, secret);
+          if (sequence === loadSequence && !cameraDirty) {
+            cameras.forEach((input, index) => { input.value = links[index] ?? ''; });
+          }
+        } catch {
+          status.textContent = 'As câmeras salvas usam outra URL de acesso.';
+        }
+      } else if (!cameraPayload && !cameraDirty) {
+        cameras.forEach(input => { input.value = ''; });
+      }
     }
     syncControls();
   }, () => {
@@ -89,9 +111,25 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
     saving = true;
     syncControls();
     try {
-      await saveBroadcastCasters({count: Number(count.value), names: names.map(input => input.value)});
+      let payload = cameraPayload;
+      if (cameraDirty) {
+        if (!secret) {
+          secret = makeCameraKey();
+          localStorage.setItem(keyName, secret);
+        }
+        const links = cameras.map(input => cameraView(input.value)?.href ?? '');
+        payload = links.some(Boolean) ? await sealCameras(links, secret) : '';
+      }
+      await saveBroadcastCasters({
+        count: Number(count.value),
+        names: names.map(input => input.value),
+        profiles: profiles.map(input => input.value),
+        cameraPayload: payload,
+      });
+      cameraPayload = payload;
+      cameraDirty = false;
       dirty = false;
-      status.textContent = 'Publicado no OBS.';
+      status.textContent = 'Publicado no OBS. Se for a primeira configuração das câmeras, copie a nova URL.';
     } catch {
       status.textContent = 'Não foi possível publicar a configuração. Tente novamente.';
     } finally {

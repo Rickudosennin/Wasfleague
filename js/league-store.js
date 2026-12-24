@@ -343,6 +343,8 @@ export function saveCasters(expectedRevision, draft) {
 
 function casterSettings(value) {
   return {
+    profiles: [0, 1, 2].map(index => typeof value?.profiles?.[index] === 'string' ? value.profiles[index].trim().replace(/^@+/, '').slice(0, 40) : ''),
+    cameraPayload: typeof value?.cameraPayload === 'string' ? value.cameraPayload.slice(0, 16000) : '',
     count: value?.count === 2 ? 2 : 3,
     names: [0, 1, 2].map(index => typeof value?.names?.[index] === 'string' ? value.names[index].trim().slice(0, 60) : ''),
   };
