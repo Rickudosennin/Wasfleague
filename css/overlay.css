@@ -178,3 +178,64 @@ html, body {
   border-inline-start: 3px solid var(--red);
 }
 #connection:empty { display: none; }
+
+/* Full-frame broadcast layout for the round panel. */
+body:has(.overlay-round) {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #0b1019;
+}
+
+.overlay-round {
+  --round-unit: min(1vw, 1.777777vh, 19.2px);
+  width: calc(100 * var(--round-unit));
+  height: calc(56.25 * var(--round-unit));
+  margin: 0;
+  padding: calc(2.6 * var(--round-unit)) calc(3.5 * var(--round-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(.65 * var(--round-unit));
+  overflow: hidden;
+  border: 0;
+  border-top: calc(.25 * var(--round-unit)) solid var(--red);
+  background:
+    repeating-linear-gradient(127deg, transparent 0 13%, #dfe8ff0a 13% 13.1%, transparent 13.1% 18%),
+    radial-gradient(ellipse at 0 0, #541929, transparent 62%),
+    radial-gradient(ellipse at 100% 100%, #192c55, transparent 62%), #0b1019;
+}
+
+.overlay-round .overlay-header { gap: calc(1.25 * var(--round-unit)); margin: 0 0 calc(.65 * var(--round-unit)); }
+.overlay-round .overlay-header img {
+  width: calc(5.8 * var(--round-unit));
+  height: calc(5.8 * var(--round-unit));
+  mix-blend-mode: screen;
+}
+.overlay-round .overlay-header h1 { font-size: calc(4.25 * var(--round-unit)); }
+.overlay-round .overlay-header p { font-size: calc(1.2 * var(--round-unit)); letter-spacing: .08em; }
+.overlay-round .fixture {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-color: #e1e9ff33;
+  background: #111722;
+}
+.overlay-round .fixture + .fixture { margin-top: 0; }
+.overlay-round .fixture-label { padding: calc(.3 * var(--round-unit)); font-size: calc(.95 * var(--round-unit)); background: #101522; }
+.overlay-round .fixture-team {
+  gap: calc(1.1 * var(--round-unit));
+  padding: calc(.6 * var(--round-unit)) calc(1.2 * var(--round-unit));
+  background: #1c2331;
+}
+.overlay-round .team-logo { width: calc(3.8 * var(--round-unit)); background: none; }
+.overlay-round .team-logo img { mix-blend-mode: screen; }
+.overlay-round .team-role { font-size: calc(.78 * var(--round-unit)); letter-spacing: .12em; }
+.overlay-round .team-name { font-size: calc(2.15 * var(--round-unit)); }
+.overlay-round .fixture-score {
+  min-width: calc(10 * var(--round-unit));
+  padding: 0 calc(.5 * var(--round-unit));
+  font-size: calc(2.65 * var(--round-unit));
+  background: #111722;
+}
+body:has(.overlay-round) #connection { position: fixed; inset: auto 12px 0 auto; }
