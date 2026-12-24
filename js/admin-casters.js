@@ -23,7 +23,12 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
   function syncLayoutURL() {
     const studio = layout.value === 'studio';
     const url = new URL(studio ? 'casters-pixgg-obs.html' : 'casters-obs.html', location.href);
-    get('caster-pairing').hidden = !studio || !secret;
+    const links = new URLSearchParams();
+    if (studio && authorized && ready && !secret && !cameraPayload) {
+      secret = makeCameraKey();
+      localStorage.setItem(keyName, secret);
+    }
+    if (studio && secret) links.set('access', secret);
     get('caster-camera-fields').hidden = !studio;
     get('caster-social-fields').hidden = !studio;
     let invalid = false;
@@ -36,8 +41,10 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
       if (error) invalid = true;
       if (view && view.href.length > 2000) invalid = true;
     }
-    output.value = url.href;
-    if (studio && secret) url.hash = new URLSearchParams({access: secret}).toString();
+    if (links.size) url.hash = links.toString();
+    output.value = invalid ? '' : url.href;
+    get('copy-caster-obs').disabled = invalid;
+    get('preview-caster-obs').hidden = invalid;
     get('preview-caster-obs').href = url.href;
     return invalid;
   }
@@ -126,21 +133,12 @@ import {watchAdmin, watchBroadcastCasters, saveBroadcastCasters} from './league-
       cameraPayload = payload;
       cameraDirty = false;
       dirty = false;
-      status.textContent = 'Publicado no OBS. Use o código de acesso apenas no primeiro pareamento.';
+      status.textContent = 'Publicado no OBS.';
     } catch {
       status.textContent = 'Não foi possível publicar a configuração. Tente novamente.';
     } finally {
       saving = false;
       syncControls();
-    }
-  });
-  get('copy-caster-pairing').addEventListener('click', async () => {
-    if (!secret) return;
-    try {
-      await navigator.clipboard.writeText(secret);
-      status.textContent = 'Código copiado. No OBS, abra Interagir e pressione C.';
-    } catch {
-      window.prompt('Copie o código de acesso para usar no OBS.', secret);
     }
   });
   get('copy-caster-obs').addEventListener('click', async () => {

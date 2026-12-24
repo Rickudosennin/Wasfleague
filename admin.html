@@ -54,12 +54,11 @@
         <p><label>Câmera 1 <input id="caster-camera-1" type="url" placeholder="https://vdo.ninja/?view=..." autocomplete="off"></label></p>
         <p><label>Câmera 2 <input id="caster-camera-2" type="url" placeholder="https://vdo.ninja/?view=..." autocomplete="off"></label></p>
         <p><label>Câmera 3 <input id="caster-camera-3" type="url" placeholder="https://vdo.ninja/?view=..." autocomplete="off"></label></p>
-        <p>Use links de visualização e publique. No primeiro uso, copie o código de acesso. Na fonte do OBS, abra Interagir, pressione C e cole o código.</p>
+        <p>Use links de visualização e publique. Use Copiar URL na primeira configuração do OBS.</p>
       </fieldset>
       <p><label>URL para o OBS <input id="caster-obs-url" type="url" readonly size="48"></label></p>
       <p><button type="button" id="copy-caster-obs">Copiar URL</button> <a id="preview-caster-obs" href="casters-obs.html" target="_blank" rel="noopener">Abrir prévia</a></p>
       <p><button type="button" id="publish-caster-obs" disabled>Publicar casters no OBS</button></p>
-      <p id="caster-pairing" hidden><button type="button" id="copy-caster-pairing">Copiar código de acesso das câmeras</button></p>
       <p role="status" id="caster-obs-status"></p>
     </details>
     <p><a href="abertura-obs.html" target="_blank" rel="noopener">Abertura da live para OBS</a></p>
@@ -74,7 +73,7 @@
   <p id="status" role="status"></p>
 </main>
 <script type="module" src="js/admin.js?v=casters2"></script>
-<script type="module" src="js/admin-casters.js?v=6"></script>
+<script type="module" src="js/admin-casters.js?v=7"></script>
 <script src="js/admin-png.js?v=1" defer></script>
 <script type="module">
 import {watchAdmin,watchPublicPages,savePublicPages} from './js/league-store.js';

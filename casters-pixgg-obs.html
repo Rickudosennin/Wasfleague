@@ -45,9 +45,6 @@ header { position: relative; }
 .pixgg span { color: #d5dcf5; font-size: .91cqw; }
 .casters:has(figure:nth-child(3):not([hidden])) { --count: 3; }
 .camera iframe { display: block; width: 100%; height: 100%; border: 0; }
-#camera-pairing { width: min(460px, 92vw); padding: 20px; border: 1px solid #aa7188; background: #151622; color: white; }
-#camera-pairing::backdrop { background: #0009; }
-#camera-pairing input { display: block; width: 100%; margin: 8px 0 16px; }
 </style>
 </head>
 <body>
@@ -72,14 +69,6 @@ header { position: relative; }
     </footer>
   </div>
 </main>
-<dialog id="camera-pairing">
-  <form>
-    <label>Código de acesso das câmeras <input type="password" autocomplete="off" required></label>
-    <button type="submit">Parear câmeras</button>
-    <button type="button">Fechar</button>
-    <p role="status"></p>
-  </form>
-</dialog>
 <script type="module" src="js/obs-casters.js?v=5"></script>
 <script>
 const profiles = new URLSearchParams(location.search);
@@ -94,43 +83,7 @@ import {openCameras} from './js/obs-camera-private.js?v=1';
 import {watchBroadcastCasters} from './js/league-store.js?v=casters3';
 
 const fragment = new URLSearchParams(location.hash.slice(1));
-const storageKey = 'wasf-obs-camera-pairing';
-const validKey = key => /^[A-Za-z0-9+/]{43}=$/.test(key);
-let secret = localStorage.getItem(storageKey) || '';
-const suppliedKey = fragment.get('access') || '';
-if (validKey(suppliedKey)) {
-  secret = suppliedKey;
-  localStorage.setItem(storageKey, secret);
-}
-const dialog = document.getElementById('camera-pairing');
-const keyField = dialog.querySelector('input');
-const pairingStatus = dialog.querySelector('[role="status"]');
-let cameraSettings;
-document.addEventListener('keydown', event => {
-  if (event.key.toLowerCase() !== 'c' || event.ctrlKey || event.altKey || event.metaKey || dialog.open) return;
-  event.preventDefault();
-  pairingStatus.textContent = '';
-  dialog.showModal();
-});
-dialog.querySelector('button[type="button"]').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { keyField.value = ''; });
-dialog.querySelector('form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const key = keyField.value.trim();
-  if (!validKey(key)) {
-    pairingStatus.textContent = 'Cole o código gerado pelo ADM.';
-    return;
-  }
-  try {
-    if (cameraSettings?.cameraPayload) await openCameras(cameraSettings.cameraPayload, key);
-    localStorage.setItem(storageKey, key);
-    secret = key;
-    if (cameraSettings) await applyCameraSettings(cameraSettings);
-    dialog.close();
-  } catch {
-    pairingStatus.textContent = 'Código inválido para as câmeras publicadas.';
-  }
-});
+const secret = fragment.get('access') || localStorage.getItem('wasf-obs-camera-pairing');
 const figures = [...document.querySelectorAll('.casters figure')];
 let links = figures.map((_, index) => fragment.get('camera' + (index + 1)) ?? '');
 let revision = 0;
@@ -157,7 +110,8 @@ figures.forEach((figure, index) => {
   syncCamera(figure, index);
 });
 
-async function applyCameraSettings(settings) {
+watchBroadcastCasters(async (settings, ready) => {
+  if (!ready || !settings) return;
   const request = ++revision;
   settings.profiles.forEach((profile, index) => {
     const label = document.getElementById('perfil' + (index + 1));
@@ -175,11 +129,6 @@ async function applyCameraSettings(settings) {
     links = [];
     figures.forEach(syncCamera);
   }
-}
-watchBroadcastCasters((settings, ready) => {
-  if (!ready || !settings) return;
-  cameraSettings = settings;
-  applyCameraSettings(settings);
 }, () => {});
 </script>
 </body>
