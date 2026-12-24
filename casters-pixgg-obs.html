@@ -17,7 +17,7 @@ main { width: min(100vw, 177.7778vh, 1920px); margin: auto; aspect-ratio: 16 / 9
     radial-gradient(ellipse at 11% 5%, #71233c, transparent 52%), #0d0d18;
 }
 header { display: flex; align-items: center; justify-content: center; gap: 1cqw; text-transform: uppercase; }
-header img { width: 5cqw; }
+header > img { width: 5cqw; mix-blend-mode: screen; }
 header p, h1, figure { margin: 0; }
 header p { color: #ffb0bf; font-size: .9cqw; font-weight: 800; letter-spacing: .16em; }
 h1 { font: 900 4cqw/1 Impact, 'Arial Narrow', sans-serif; letter-spacing: .035em; }
@@ -52,7 +52,7 @@ header { position: relative; }
   <div class="stage">
     <header>
       <img src="assets/wasf-logo.svg" alt="">
-      <div><p>Tekken 8 � Temporada 2027</p><h1>WASF League</h1></div>
+      <div><p>Tekken 8 &middot; Temporada 2027</p><h1>WASF League</h1></div>
     <div class="partner"><p>Parceiro oficial</p><img src="assets/exitlag-white.png" alt="ExitLag"></div>
     </header>
     <section class="casters" aria-label="Casters">
