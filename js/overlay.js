@@ -125,7 +125,7 @@ function playoffCard(stage) {
     stage.name + ' · ' + (state.next ?? 'Final'), Boolean(stage.winner), true);
 }
 
-function roundHeader(title, subtitle) {
+function roundHeader(title, subtitle, bye) {
   const header = node('header', 'overlay-header');
   const logo = node('img');
   logo.src = 'assets/wasf-logo.svg';
@@ -133,6 +133,11 @@ function roundHeader(title, subtitle) {
   const copy = node('div');
   copy.append(node('h1', '', title), node('p', '', subtitle));
   header.append(logo, copy);
+  if (bye) {
+    const card = team(bye, 'Folga na rodada');
+    card.classList.add('round-bye');
+    header.append(card);
+  }
   return header;
 }
 
@@ -201,8 +206,7 @@ function render() {
     const round = dates.indexOf(next.date) + 1;
     const bye = restingTeam(matches, next.date);
     const dateLabel = next.date + '/2027 · 20H BRT';
-    const subtitle = bye ? dateLabel + ' · FOLGA: ' + teamName(bye, teams) : dateLabel;
-    return root.replaceChildren(roundHeader('GAMEDAY - RODADA ' + round, subtitle), ...games.map(regularCard));
+    return root.replaceChildren(roundHeader('GAMEDAY - RODADA ' + round, dateLabel, bye), ...games.map(regularCard));
   }
   if (!playoffs) return message('Carregando playoffs…');
 
