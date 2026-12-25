@@ -1,4 +1,4 @@
-import {schedule, score} from './league-engine.js';
+import {dates, schedule, score} from './league-engine.js';
 import {playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 import {watchResults, watchTeams, watchPlayoffs, watchBroadcastMatch} from './league-store.js?v=2';
 
@@ -111,11 +111,11 @@ function scoreboard(ids, order, rounds, state, target, regular, title) {
   root.replaceChildren(board);
 }
 
-function regularCard(match) {
+function regularCard(match, index) {
   const rounds = results[match.id] ?? [];
   const state = score(rounds);
-  return fixture([match.home, match.away], state.points, state.next ?? 'Final',
-    state.winner !== null, !isRound || rounds.length > 0);
+  return fixture([match.home, match.away], state.points, 'Jogo ' + (index + 1),
+    state.winner !== null, rounds.length > 0);
 }
 
 function playoffCard(stage) {
@@ -198,7 +198,8 @@ function render() {
   }
   if (isRound && next) {
     const games = matches.filter(match => match.date === next.date);
-    return root.replaceChildren(roundHeader('GAMEDAY', next.date + '/2027 · 20H BRT'), ...games.map(regularCard));
+    const round = dates.indexOf(next.date) + 1;
+    return root.replaceChildren(roundHeader('GAMEDAY - RODADA ' + round, next.date + '/2027 · 20H BRT'), ...games.map(regularCard));
   }
   if (!playoffs) return message('Carregando playoffs…');
 
