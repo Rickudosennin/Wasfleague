@@ -1,4 +1,4 @@
-import {dates, schedule, score} from './league-engine.js';
+import {dates, restingTeam, schedule, score} from './league-engine.js';
 import {playoffBracket, qualifyingSeeds, teamName} from './playoff-engine.js';
 import {watchResults, watchTeams, watchPlayoffs, watchBroadcastMatch} from './league-store.js?v=2';
 
@@ -199,7 +199,10 @@ function render() {
   if (isRound && next) {
     const games = matches.filter(match => match.date === next.date);
     const round = dates.indexOf(next.date) + 1;
-    return root.replaceChildren(roundHeader('GAMEDAY - RODADA ' + round, next.date + '/2027 · 20H BRT'), ...games.map(regularCard));
+    const bye = restingTeam(matches, next.date);
+    const dateLabel = next.date + '/2027 · 20H BRT';
+    const subtitle = bye ? dateLabel + ' · FOLGA: ' + teamName(bye, teams) : dateLabel;
+    return root.replaceChildren(roundHeader('GAMEDAY - RODADA ' + round, subtitle), ...games.map(regularCard));
   }
   if (!playoffs) return message('Carregando playoffs…');
 
