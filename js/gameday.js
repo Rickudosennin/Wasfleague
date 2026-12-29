@@ -62,7 +62,7 @@ const facts=document.querySelector('#gd-facts');
 if(next){
  const round=dates.indexOf(next.date)+1,rest=restingTeam(matches,next.date);
  document.querySelector('#gd-date').textContent='Rodada '+round+' | Temporada 2027';
- facts.replaceChildren(...[['RODADA',String(round).padStart(2,'0')+' / '+dates.length],['DATA',next.date+'/2027'],['HORÁRIO','20H BRT'],['TURNO',next.leg===1?'TURNO':'RETURNO'],...(rest?[['FOLGA',tname(rest).toUpperCase()]]:[])].map(([k,v])=>{const d=el('div');d.append(el('em','',k),el('b','',v));return d}));
+ facts.replaceChildren(...[['RODADA',String(round).padStart(2,'0')+' / '+dates.length],['DATA',next.date+'/2027'],['HORÁRIO','20H BRT'],['TURNO',next.leg===1?'TURNO':'RETURNO'],['FOLGA',tname(rest).toUpperCase()]].map(([k,v])=>{const d=el('div');d.append(el('em','',k),el('b','',v));return d}));
 }else{document.querySelector('#gd-date').textContent='Temporada regular encerrada';facts.replaceChildren()}
 function side(id,role){
  const t=rosters[id]?.team||{},w=el('div','team '+role.toLowerCase());

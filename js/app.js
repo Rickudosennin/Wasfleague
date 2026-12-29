@@ -42,7 +42,7 @@ function renderCalendar() {
     const st = roundState(d), key = st === 'done' ? 'done' : d === nextDate ? (st === 'partial' ? 'partial' : 'next') : 'soon';
     const [day, month] = d.split('/').map(Number), weekday = weekdays[new Date(2027, month - 1, day).getDay()];
     const head = '<span class="cal-rn">R' + String(tab * roundsPerLeg + i + 1).padStart(2, '0') + '</span><span class="cal-dt"><b>' + weekday + ' ' + d + '</b><small>20H BRT</small></span>' + chips[key];
-    const body = (restingTeam(matches, d) ? '<span class="cal-rest">Folga: ' + name(restingTeam(matches, d)) + '</span>' : '') + '<div class="cal-games">' + matches.filter(m => m.date === d).map(calGame).join('') + '</div>';
+    const body = '<span class="cal-rest">Folga: ' + name(restingTeam(matches, d)) + '</span><div class="cal-games">' + matches.filter(m => m.date === d).map(calGame).join('') + '</div>';
     const round = key === 'done'
       ? '<details class="cal-rd done" data-d="' + d + '"' + (openRounds.has(d) ? ' open' : '') + '><summary>' + head + '</summary>' + body + '</details>'
       : '<div class="cal-rd ' + key + '"><div class="cal-hd">' + head + '</div>' + body + '</div>';
