@@ -1,28 +1,29 @@
-export const teams = Array.from({length: 9}, (_, i) => ({id: i + 1, name: 'Equipe ' + (i + 1)}));
+export const teams = Array.from({length: 10}, (_, i) => ({id: i + 1, name: 'Equipe ' + (i + 1)}));
 export const dates = ["07/01","14/01","21/01","28/01","04/02","11/02","18/02","25/02","04/03","11/03","18/03","01/04","08/04","15/04","22/04","29/04","06/05","13/05"];
 export const roundsPerLeg = 9;
 
 // IDs usados pelo Firestore e pelos links do OBS permanecem associados às mesmas duplas.
 const firstLeg = [
-  [[57,9,2],[45,8,3],[20,4,7],[21,5,6]],
-  [[58,9,1],[1,7,2],[2,3,6],[3,4,5]],
-  [[43,8,1],[59,7,9],[5,2,5],[6,3,4]],
-  [[4,7,1],[48,6,8],[60,5,9],[9,2,3]],
-  [[7,6,1],[8,5,7],[46,4,8],[61,9,3]],
-  [[10,1,5],[11,4,6],[12,3,7],[44,8,2]],
-  [[13,1,4],[14,3,5],[15,2,6],[62,8,9]],
-  [[16,1,3],[17,2,4],[63,6,9],[49,7,8]],
-  [[19,1,2],[64,9,4],[47,5,8],[18,6,7]],
+  [[57,9,2],[45,8,3],[20,4,7],[21,5,6],[73,10,1]],
+  [[58,9,1],[1,7,2],[2,3,6],[3,4,5],[74,8,10]],
+  [[43,8,1],[59,7,9],[5,2,5],[6,3,4],[75,10,6]],
+  [[4,7,1],[48,6,8],[60,5,9],[9,2,3],[76,4,10]],
+  [[7,6,1],[8,5,7],[46,4,8],[61,9,3],[77,10,2]],
+  [[10,1,5],[11,4,6],[12,3,7],[44,8,2],[78,9,10]],
+  [[13,1,4],[14,3,5],[15,2,6],[62,8,9],[79,10,7]],
+  [[16,1,3],[17,2,4],[63,6,9],[49,7,8],[80,5,10]],
+  [[19,1,2],[64,9,4],[47,5,8],[18,6,7],[81,10,3]],
 ];
 
 function returnId(id) {
+  if (id >= 73) return id + 9;
   if (id <= 21) return id + 21;
   if (id <= 49) return id + 7;
   return id + 8;
 }
 
 export function schedule() {
-  // A equipe H folga na estreia. O returno mantém a ordem original.
+  // IDs 73-90: jogos da equipe J. O returno mantém a ordem original.
   const turnRounds = [firstLeg[1], firstLeg[0], ...firstLeg.slice(2)];
   return [false, true].flatMap(reverse => (reverse ? firstLeg : turnRounds).flatMap((round, index) =>
     round.map(([id, home, away]) => ({
