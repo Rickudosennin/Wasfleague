@@ -1,0 +1,40 @@
+/* Apresentação das equipes: palco fixo 1920x1080, escalado para a janela (OBS / gravação de tela). */
+html,body.apt-body{margin:0;height:100%;background:#000;overflow:hidden}
+.apt-fit{position:fixed;inset:0;overflow:hidden}
+.apt{--c:#d52b42;position:absolute;left:50%;top:50%;margin:-540px 0 0 -960px;padding:0;width:1920px;min-width:1920px;max-width:none;height:1080px;flex:none;overflow:hidden;background:#0c0d10;color:#fff;font-family:var(--b,"Barlow",system-ui,sans-serif);transform-origin:center}
+.apt::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 80% at 22% 50%,color-mix(in srgb,var(--c) 38%,#000),transparent 70%),repeating-linear-gradient(132deg,transparent 0 44px,#ffffff08 45px 46px)}
+.apt-left{position:absolute;left:0;top:0;width:820px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:70px}
+.apt-logo{width:420px;height:420px;object-fit:contain;filter:drop-shadow(0 14px 40px #000c)}
+.apt-logo-ph{width:340px;height:340px;display:grid;place-items:center;border:4px solid var(--c);border-radius:50%;font:700 150px var(--d,"Oswald",sans-serif);color:var(--c)}
+.apt-name{margin:0;font:700 150px/.95 var(--d,"Oswald","Arial Narrow",sans-serif);text-transform:uppercase;text-align:center;letter-spacing:.01em;max-width:760px;overflow-wrap:anywhere;text-shadow:0 8px 30px #000a}
+.apt-name.long{font-size:104px}
+.apt-liga{display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--d,"Oswald",sans-serif);text-transform:uppercase;font-style:italic}
+.apt-liga b{background:#eef0f3;color:#14161a;padding:6px 34px;font-size:34px;letter-spacing:.06em;transform:skewX(-10deg)}
+.apt-liga span{border:2px solid var(--c);background:#0006;padding:6px 30px;font-size:30px;letter-spacing:.3em;transform:skewX(-10deg)}
+.apt-partner{position:absolute;left:0;bottom:46px;width:820px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.apt-partner small{font:700 20px var(--d,"Oswald",sans-serif);letter-spacing:.35em;color:#ffffffcc}
+.apt-partner img{width:300px;height:auto}
+.apt-grid{position:absolute;left:830px;top:0;width:1090px;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+.apt-p{position:relative;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 40%,#150b1d),#07070a);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+.apt-p:nth-child(even){clip-path:polygon(7% 0,100% 0,100% 100%,0 100%)}
+.apt-p:nth-child(odd){clip-path:polygon(0 0,100% 0,93% 100%,0 100%)}
+.apt-p img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.apt-p::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000a 0,transparent 38%);pointer-events:none}
+.apt-p .none{position:absolute;inset:0;display:grid;place-items:center;font:700 220px var(--d,"Oswald",sans-serif);color:#ffffff18}
+.apt-tag{position:absolute;left:50%;bottom:28px;z-index:2;transform:translateX(-50%) skewX(-10deg);min-width:300px;text-align:center;background:#0b0b10e6;border:2px solid var(--c);padding:6px 40px 8px;box-shadow:0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
+.apt-tag b{display:block;font:700 54px/1.05 var(--d,"Oswald",sans-serif);font-style:italic;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.apt-tag i{display:block;margin-top:-2px;font:600 18px var(--d,"Oswald",sans-serif);letter-spacing:.4em;color:var(--c);filter:brightness(1.5);text-transform:uppercase}
+/* entrada */
+@keyframes aptL{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes aptU{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
+@keyframes aptR{from{opacity:0;transform:translateX(140px)}to{opacity:1;transform:none}}
+@keyframes aptZ{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes aptOut{to{opacity:0}}
+.apt-logo,.apt-logo-ph{animation:aptZ .7s .1s cubic-bezier(.2,.8,.2,1) both}
+.apt-name{animation:aptL .6s .35s cubic-bezier(.2,.8,.2,1) both}
+.apt-liga{animation:aptL .6s .55s cubic-bezier(.2,.8,.2,1) both}
+.apt-partner{animation:aptU .6s .8s cubic-bezier(.2,.8,.2,1) both}
+.apt-p{animation:aptR .7s cubic-bezier(.2,.8,.2,1) both}
+.apt-p:nth-child(1){animation-delay:.3s}.apt-p:nth-child(2){animation-delay:.5s}.apt-p:nth-child(3){animation-delay:.7s}.apt-p:nth-child(4){animation-delay:.9s}
+.apt.out>*{animation:aptOut .45s ease-in both!important}
+.apt-msg{position:absolute;inset:0;display:grid;place-items:center;font:600 40px var(--d,"Oswald",sans-serif);color:#ffffffaa;letter-spacing:.1em;text-transform:uppercase}
