@@ -6,10 +6,11 @@
   <title>Jogador | WASF League</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/player.css?v=3">
+  <link rel="stylesheet" href="css/player.css?v=4">
 <link rel="stylesheet" href="css/public-preview.css?v=3">
 </head>
 <body>
+  <header><a class="brand" href="./"><img src="assets/wasf-logo.svg" alt="" width="40" height="40"><b>WASF <span>LEAGUE</span></b></a><nav aria-label="Menu principal"><a href="index.html">GAMEDAY</a><a href="teams.html" aria-current="page">Equipes</a><a href="casters.html">Casters</a><a href="standings.html">Classificação</a><a href="schedule.html">Calendário</a><a href="playoffs.html">Playoffs</a><a href="rules.html">Regulamento</a></nav><a class="season" href="admin.html">TEMPORADA 2027</a></header>
   <main class="league-player" data-league-private>
     <a id="team-return" href="teams.html">← Equipes</a>
     <p id="profile-status" role="status">Carregando jogador…</p>
@@ -19,21 +20,32 @@
           <div id="profile-rank" class="profile-rank" hidden></div>
           <p id="profile-team"></p>
           <h1 id="profile-name"></h1>
+          <div id="profile-socials" class="profile-socials" hidden></div>
           <table class="profile-stats">
             <caption>Desempenho na liga</caption>
             <thead><tr><th scope="col">Categoria</th><th scope="col">Vitórias</th><th scope="col">Derrotas</th><th scope="col">Aproveitamento</th></tr></thead>
             <tbody id="profile-stats"></tbody>
           </table>
+          <div class="profile-metrics">
+            <div><span>Ranking da Liga</span><strong id="league-rank">—</strong></div>
+            <div><span>Pontos conquistados</span><strong id="player-points">—</strong></div>
+            <div><span>Tiebreaks vencidos</span><strong id="player-tiebreaks">—</strong></div>
+          </div>
+          <div class="profile-sides" aria-label="Aproveitamento por lado">
+            <div><b>HOME</b><strong id="home-rate">—</strong><div class="profile-meter" aria-hidden="true"><span id="home-bar"></span></div></div>
+            <div><b>AWAY</b><strong id="away-rate">—</strong><div class="profile-meter" aria-hidden="true"><span id="away-bar"></span></div></div>
+          </div>
         </div>
         <img id="profile-photo" alt="" hidden>
       </section>
-      <section class="profile-characters">
+      <div class="profile-details"><section class="profile-characters">
         <h2>Personagens utilizados</h2>
         <p id="character-empty">Nenhum personagem registrado.</p>
         <ul id="character-usage"></ul>
       </section>
+      <section class="profile-history"><h2>Histórico de confrontos</h2><p id="history-empty">Nenhum set registrado.</p><div class="profile-history-scroll" id="history-content" hidden><table class="profile-history-table"><thead><tr><th>Rodada</th><th>Local</th><th>Adversário</th><th>Games</th><th>Resultado</th></tr></thead><tbody id="history-rows"></tbody></table></div></section></div>
     </article>
   </main><section class="league-preview" aria-labelledby="preview-title"><img src="assets/wasf-logo.svg" alt="WASF" width="84" height="84"><small>WASF TEKKEN LEAGUE · 2027</small><h2 id="preview-title">Em breve, atualizações</h2><p>Estamos preparando a temporada. Confira o regulamento oficial.</p><a href="rules.html">VER REGULAMENTO</a></section>
-  <script type="module" src="js/public-preview.js?v=2" data-page-module="js/player.js?v=4"></script>
+  <script type="module" src="js/public-preview.js?v=2" data-page-module="js/player.js?v=5"></script>
 </body>
 </html>

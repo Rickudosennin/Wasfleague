@@ -1,6 +1,6 @@
 import {watchTeams, watchPlayerResults, watchPlayoffPlayerResults} from './league-store.js?v=7';
 import {schedule} from './league-engine.js';
-import {playoffBracket} from './playoff-engine.js';
+import {buildPlayerStats, blankPlayerStats, profileKey, leagueRank} from './player-profile-stats.js?v=1';
 import {playerKey} from './player-results.js';
 import {characters, characterImages} from './tekken-characters.js?v=2';
 import {fetchRank} from './ewgf-rank.js';
@@ -17,6 +17,7 @@ const status = get('profile-status');
 const profile = get('profile');
 const formatter = new Intl.NumberFormat('pt-BR', {style: 'percent'});
 let roster;
+let teamDocuments = {};
 let rostersLoaded = false;
 let regular;
 let playoff;
@@ -45,33 +46,11 @@ function showRank(id) {
 }
 
 function render() {
-  const sets = [0, 0];
-  const games = [0, 0];
-  const usage = new Map();
-
-  function count(teamIds, result) {
-    const side = teamIds.indexOf(teamId);
-    if (side < 0 || !result) return;
-    result.rounds.forEach((winner, index) => {
-      const lineup = result.lineups[index];
-      const entry = side === 0 ? lineup?.first : lineup?.second;
-      const opponent = side === 0 ? lineup?.second : lineup?.first;
-      if (typeof entry?.name !== 'string' || playerKey(entry.name) !== key) return;
-      sets[Number(winner !== side)]++;
-      if (Number.isInteger(entry.games) && Number.isInteger(opponent?.games)) {
-        games[0] += entry.games;
-        games[1] += opponent.games;
-      }
-      usage.set(entry.character, (usage.get(entry.character) ?? 0) + 1);
-    });
-  }
-
-  for (const {id, home, away} of fixtures) count([home, away], regular?.[id]);
-  if (playoff) {
-    playoffBracket(playoff.seeds, playoff.rounds).forEach((stage, index) => {
-      count(stage.teams, {rounds: stage.results, lineups: playoff.lineups[index]});
-    });
-  }
+  const all = buildPlayerStats(regular, playoff);
+  const profileId = profileKey(teamId, requestedName);
+  const data = all.get(profileId) ?? blankPlayerStats();
+  const {sets,games,usage} = data;
+  const complete = Boolean(regular && playoff) && !resultsError;
   const player = [...(roster?.players ?? []), ...(roster?.reserves ?? [])].find(entry => playerKey(entry.name) === key);
   if (!player && !sets.some(Boolean)) {
     if (rostersLoaded && regular && playoff) status.textContent = 'Jogador não encontrado.';
@@ -87,6 +66,7 @@ function render() {
   get('profile-team').textContent = (roster?.name ?? '') + (player?.role ? ' · ' + player.role : '');
   const portrait = get('profile-photo');
   portrait.hidden = !player?.photo;
+  portrait.parentElement.classList.toggle('no-portrait', portrait.hidden);
   if (player?.photo) {
     portrait.src = player.photo;
     portrait.alt = player.name;
@@ -99,8 +79,8 @@ function render() {
     title.textContent = label;
     row.append(title);
     const total = wins + losses;
-    const available = label === 'Sets' ? Boolean(regular && playoff) : total > 0;
-    for (const value of [available ? wins : '—', available ? losses : '—', total ? formatter.format(wins / total) : '—']) {
+    const available = complete && (label === 'Sets' || total > 0);
+    for (const value of [available ? wins : '—', available ? losses : '—', available && total ? formatter.format(wins / total) : '—']) {
       row.insertCell().textContent = value;
     }
   }
@@ -118,10 +98,59 @@ function render() {
     title.textContent = character.name;
     const total = document.createElement('span');
     total.textContent = count + (count === 1 ? ' set' : ' sets');
-    item.append(image, title, total);
+    const detail = document.createElement('div');
+    detail.append(title, total);
+    item.append(image, detail);
     list.append(item);
   }
   get('character-empty').hidden = list.childElementCount > 0;
+  const rank = complete ? leagueRank(all,profileId) : null;
+  get('league-rank').textContent = rank === null ? '—' : rank + 'º';
+  get('league-rank').parentElement.title = 'Ranking por aproveitamento de sets; empates compartilham posição.';
+  get('player-points').textContent = complete ? data.points : '—';
+  get('player-tiebreaks').textContent = complete ? data.tiebreaks : '—';
+  for (const side of ['HOME','AWAY']) {
+    const [wins,losses]=data.sides[side];
+    const rate=complete && wins+losses ? wins/(wins+losses) : null;
+    get(side.toLowerCase()+'-rate').textContent=rate===null?'—':formatter.format(rate);
+    get(side.toLowerCase()+'-bar').style.width=(rate??0)*100+'%';
+  }
+  const social = get('profile-socials');
+  social.replaceChildren();
+  const networks={twitch:'Twitch',youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',x:'X'};
+  for(const [network,label] of Object.entries(networks)){
+    const href=player?.links?.[network];
+    if(!href) continue;
+    const a=document.createElement('a');
+    a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;
+    social.append(a);
+  }
+  social.hidden=!social.childElementCount;
+  const history=get('history-rows');
+  history.replaceChildren();
+  for(const entry of [...data.history].reverse()){
+    const row=history.insertRow();
+    const round=row.insertCell();
+    round.textContent=entry.label;
+    if(entry.date){const date=document.createElement('small');date.textContent=entry.date;round.append(date);}
+    const side=document.createElement('span');
+    side.className='history-badge'+(entry.local==='HOME'?' history-home':'');
+    side.textContent=entry.local;
+    row.insertCell().append(side);
+    const opponent=row.insertCell();
+    opponent.textContent=entry.opponent||teamDocuments[entry.opponentTeam]?.team?.name||'—';
+    const detail=document.createElement('small');
+    detail.textContent=[teamDocuments[entry.opponentTeam]?.team?.name,catalog.get(entry.character)?.name && catalog.get(entry.opponentCharacter)?.name ? catalog.get(entry.character).name+' × '+catalog.get(entry.opponentCharacter).name : ''].filter(Boolean).join(' · ');
+    if(detail.textContent) opponent.append(detail);
+    row.insertCell().textContent=entry.games?entry.games.join(' – '):'—';
+    const badge=document.createElement('span');
+    badge.className='history-badge '+(entry.won?'history-win':'history-loss');
+    badge.textContent=entry.won?'VITÓRIA':'DERROTA';
+    row.insertCell().append(badge);
+  }
+  get('history-empty').hidden=history.rows.length>0;
+  get('history-content').hidden=history.rows.length===0;
+
 }
 
 function failed() {
@@ -138,6 +167,7 @@ if (!key || !fixtures.some(match => match.home === teamId || match.away === team
   watchTeams((documents, connected) => {
     if (!connected) return;
     rostersLoaded = true;
+    teamDocuments = documents;
     roster = documents[teamId]?.team;
     render();
   }, failed);

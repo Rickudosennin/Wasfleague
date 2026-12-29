@@ -5,29 +5,52 @@
 .lineup-sides h3 { margin: 0 0 12px; }
 .lineup-sides label { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px; }
 .lineup-sides select, .lineup-sides input { width: 100%; min-width: 0; box-sizing: border-box; background: #111418; color: #fff; border: 1px solid #555e6b; padding: 7px; }
-.league-player .profile-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32%); align-items: stretch; min-height: 300px; border-top: 4px solid var(--player-accent); background: linear-gradient(115deg, #191d24 50%, color-mix(in srgb, var(--player-accent) 42%, #15171c)); }
-.profile-copy { padding: clamp(16px, 4vw, 40px); }
-.profile-copy p { margin: 0; color: #d5d8de; text-transform: uppercase; letter-spacing: .08em; }
-.profile-copy h1 { margin: 4px 0 18px; font: 600 clamp(34px, 6vw, 74px)/1.05 var(--d); overflow-wrap: anywhere; }
-#profile-photo { width: 100%; height: 100%; max-height: 430px; object-fit: cover; object-position: center 25%; }
-.profile-stats caption { text-align: left; margin-bottom: 8px; }
-.profile-stats th, .profile-stats td { padding: 7px; }
-.profile-stats thead th { background: color-mix(in srgb, var(--player-accent) 55%, #251c24); color: #fff; letter-spacing: 0; }
-.profile-stats tbody th { font-size: 14px; }
-.profile-characters { margin-top: 24px; padding: clamp(16px, 3vw, 28px); background: #181b20; border: 1px solid #303640; }
-#character-usage { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 16px; padding: 0; margin: 16px 0 0; list-style: none; }
-#character-usage li { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; text-align: center; }
-#character-usage img { display: block; width: 100%; height: 112px; object-fit: contain; }
-#character-usage span { color: #c4c7ce; font-size: 13px; }
-@media (max-width: 620px) {
-  .league-player .profile-hero { grid-template-columns: 1fr; }
-  #profile-photo { width: 100%; max-height: 290px; }
-}
 
-/* Rank EWGF (Tekken 8) no canto superior direito do perfil */
-.profile-copy { position: relative; }
-.profile-rank { position: absolute; top: 12px; right: 12px; display: grid; justify-items: center; gap: 4px; max-width: 124px; text-align: center; }
-.profile-rank img { display: block; width: 124px; height: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .55)); }
-.profile-rank b { font: 700 10px/1.15 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--tx); }
-.profile-copy.has-rank h1 { padding-right: 132px; }
-@media (max-width: 620px) { .profile-rank { top: 10px; right: 10px; } }
+.league-player{max-width:1420px!important;gap:16px!important;padding-bottom:40px!important}
+.league-player #team-return{color:var(--mu);font-weight:600}
+.league-player #profile{background:#101216;border:1px solid #353943;border-radius:5px;padding:10px}
+.league-player .profile-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30%);align-items:stretch;border-top:4px solid var(--player-accent);background:linear-gradient(122deg,#15181e 60%,color-mix(in srgb,var(--player-accent) 12%,#16181c));}
+.profile-hero.no-portrait{grid-template-columns:1fr}
+.profile-copy{position:relative;min-width:0;padding:clamp(20px,3vw,36px)}
+.profile-copy #profile-team{margin:0;color:#d5d8de;text-transform:uppercase;letter-spacing:.12em;font-weight:650}
+.profile-copy h1{margin:4px 0 18px;font:600 clamp(34px,5vw,74px)/1.05 var(--d);overflow-wrap:anywhere}
+.profile-copy.has-rank h1{padding-right:138px}
+#profile-photo{display:block;width:100%;height:100%;min-height:320px;max-height:520px;object-fit:cover;object-position:center 25%}
+#profile-photo[hidden],.profile-rank[hidden],.profile-socials[hidden],.profile-history-scroll[hidden],#profile[hidden]{display:none!important}
+.profile-rank{position:absolute;top:18px;right:22px;display:grid;justify-items:center;gap:4px;width:124px;text-align:center}
+.profile-rank img{display:block;width:124px;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+.profile-rank b{font:700 11px/1.2 var(--b);letter-spacing:.06em;text-transform:uppercase;color:var(--tx)}
+.profile-socials{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 12px}
+.profile-socials a{padding:5px 9px;border:1px solid #41444e;border-radius:3px;color:var(--tx);font-size:12px}
+.profile-stats{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #454852;border-radius:5px;overflow:hidden}
+.profile-stats caption,.profile-details h2{text-align:left;text-transform:uppercase;font:600 clamp(19px,2.2vw,26px)/1.15 var(--d);letter-spacing:.02em;margin:0 0 12px;padding-left:10px;border-left:4px solid var(--player-accent);color:#f3f4f6}
+.profile-stats th,.profile-stats td{padding:8px 11px;text-align:left}
+.profile-stats thead th,.profile-history-table thead th{background:color-mix(in srgb,var(--player-accent) 24%,#34363e);color:#fff;letter-spacing:0}
+.profile-stats tbody th{font-size:14px}
+.profile-stats tbody td{font-weight:600;font-variant-numeric:tabular-nums}
+.profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.profile-metrics>div{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--player-accent) 28%,#3d414a);border-radius:4px;background:linear-gradient(135deg,#17191f,color-mix(in srgb,var(--player-accent) 13%,#16171c));padding:12px 14px}
+.profile-metrics>div:after{content:"";position:absolute;right:0;bottom:0;width:44px;height:44px;background:var(--player-accent);opacity:.18;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.profile-metrics span{display:block;font:600 15px var(--d);text-transform:uppercase;color:#d2d4df}
+.profile-metrics strong{display:block;font:600 34px/1.2 var(--d);color:white;margin-top:2px}
+.profile-sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.profile-sides>div{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:center;font:600 18px var(--d)}
+.profile-sides strong{font-variant-numeric:tabular-nums}
+.profile-meter{height:12px;background:#373b46;border-radius:3px;overflow:hidden}
+.profile-meter span{display:block;width:0;height:100%;background:var(--player-accent);transition:width .2s}
+.profile-details{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.8fr);gap:16px;margin-top:18px}
+.profile-characters,.profile-history{min-width:0;padding:clamp(14px,2vw,22px);background:#17191e;border:1px solid #353943;border-radius:4px}
+#character-usage{display:grid;gap:9px;padding:0;margin:12px 0 0;list-style:none}
+#character-usage li{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;text-align:left;gap:12px;border:1px solid #3c4049;background:#111318;border-radius:5px;overflow:hidden}
+#character-usage img{display:block;width:96px;height:67px;object-fit:contain;background:#262a32}
+#character-usage strong{display:block;font:600 20px var(--d);text-transform:uppercase}
+#character-usage span{color:#c4c7ce;font-size:13px}
+.profile-history-scroll{overflow-x:auto}
+.profile-history-table{width:100%;min-width:520px;border-collapse:collapse;text-align:left;font-size:13px}
+.profile-history-table th,.profile-history-table td{padding:10px 8px;vertical-align:middle;border-bottom:1px solid #343843;text-align:left}
+.profile-history-table td small{display:block;color:#b0b4be;font-size:11px}
+.history-badge{display:inline-block;padding:4px 7px;border-radius:3px;background:#333642;color:#f2f3f5;font:600 13px var(--d);white-space:nowrap}
+.history-home{background:color-mix(in srgb,var(--player-accent) 55%,#25262b)}
+.history-win{background:#16472c;color:#b7f0ce}.history-loss{background:#661d35;color:#ffd4dd}
+@media(max-width:900px){.profile-details{grid-template-columns:1fr}.profile-copy{padding:20px}.profile-metrics{gap:6px}.profile-metrics>div{padding:9px}.profile-sides{gap:10px}.profile-sides>div{grid-template-columns:auto auto;justify-content:space-between}.profile-meter{grid-column:1/-1}}
+@media(max-width:620px){.league-player .profile-hero{grid-template-columns:1fr}.profile-copy{padding:16px}.profile-copy.has-rank h1{padding-right:90px}.profile-rank{right:10px;top:10px;width:88px}.profile-rank img{width:88px}.profile-rank b{font-size:9px}#profile-photo{min-height:0;max-height:380px;object-fit:contain;background:#111318}.profile-stats th,.profile-stats td{padding:6px 4px;font-size:12px}.profile-stats tbody th{font-size:12px}.profile-metrics span{font-size:12px}.profile-metrics strong{font-size:27px}.profile-details{margin-top:12px}}
